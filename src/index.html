@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fotoabend WebGL</title>
+<title>Diashow</title>
 <style>
   :root {
     --grund: #131918;
@@ -171,22 +171,22 @@
     <button type="button" data-tab="tasten" class="aktiv">Tasten</button>
     <button type="button" data-tab="ende">Endbild</button>
     <button type="button" data-tab="video">Video</button>
-    <button type="button" data-tab="setup">Einrichtung</button>
+    <button type="button" data-tab="setup">Anpassen</button>
     <button type="button" data-tab="about">About</button>
   </div>
 
   <div class="pane aktiv" id="paneTasten">
     <dl>
       <dt><kbd>Leertaste</kbd></dt><dd>Pause und Weiter</dd>
-      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Voriges und nächstes Foto. Beim schnellen Blättern entfallen Glanz und Wölbung.</dd>
+      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Voriges und nächstes Foto</dd>
       <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Tempo ändern: mehr oder weniger Zeit pro Foto</dd>
-      <dt><kbd>M</kbd></dt><dd>Reihenfolge wechseln: zufällig, Dateiname, Datum</dd>
+      <dt><kbd>M</kbd></dt><dd>Reihenfolge wechseln: zufällig, Dateiname, Datum (Änderungsdatum)</dd>
       <dt><kbd>F</kbd></dt><dd>Vollbild (Doppelklick geht auch)</dd>
-      <dt><kbd>E</kbd></dt><dd>Endbild sofort ansehen (Vorschau)</dd>
+      <dt><kbd>E</kbd></dt><dd>Endbild sofort ansehen</dd>
       <dt><kbd>R</kbd></dt><dd>Show neu starten</dd>
-      <dt><kbd>P</kbd></dt><dd>Leistungsanzeige ein oder aus</dd>
-      <dt><kbd>H</kbd></dt><dd>Diese Hilfe ein oder aus. Die Tasten für die optischen Effekte stehen unter „Einrichtung“.</dd>
-      <dt><kbd>Tab</kbd></dt><dd>In der Hilfe zwischen den Reitern wechseln</dd>
+      <dt><kbd>P</kbd></dt><dd>Leistungsanzeige ein oder aus (für die Fehlersuche)</dd>
+      <dt><kbd>H</kbd></dt><dd>Diese Hilfe ein oder aus. Tasten für die Effekte stehen im Reiter „Anpassen“.</dd>
+      <dt><kbd>Tab</kbd></dt><dd>Zwischen den Reitern wechseln</dd>
     </dl>
     <p class="stand" id="hilfeStand"></p>
   </div>
@@ -194,7 +194,7 @@
   <div class="pane" id="paneEnde">
     <h3>NACH DEM LETZTEN FOTO</h3>
     <div class="optionen">
-      <label><input type="radio" name="ende" value="loop"><span><b>Loop</b> Die Show beginnt von vorn, bei zufälliger Reihenfolge neu gemischt. Das ist die Vorgabe.</span></label>
+      <label><input type="radio" name="ende" value="loop"><span><b>Loop</b> Die Show beginnt von vorn.</span></label>
       <label><input type="radio" name="ende" value="stop"><span><b>Stop</b> Das letzte Foto bleibt stehen.</span></label>
       <label><input type="radio" name="ende" value="endbild"><span><b>Endbild</b> Die Fotos fliegen aus dem Haufen zu einem Motiv zusammen, darunter steht ein Schriftzug.</span></label>
     </div>
@@ -207,16 +207,16 @@
       <label for="endText">Schriftzug unten</label>
       <input type="text" id="endText" placeholder="leer lassen für keinen Schriftzug" spellcheck="false">
     </div>
-    <p class="text">Kurze, dicke Motive wie eine Zahl oder ein Name lesen sich am besten. Mehrere Zeilen sind möglich. Das Motiv gilt nur bei der Form „Text“.</p>
+    <p class="text">Das Motiv gilt nur bei der Form „Text“. Kurze, dicke Motive wie eine Zahl oder ein Name wirken am besten, mehrere Zeilen sind möglich.</p>
     <button type="button" class="knopf" id="endVorschau" style="margin-top:10px">Endbild jetzt ansehen</button>
-    <h3>FÜR DIE DATEI</h3>
-    <p class="text">Änderungen hier gelten bis zum Neuladen. Dauerhaft kopierst du diese Zeilen in den Block <code>CFG</code>:</p>
+    <h3>DAUERHAFT SPEICHERN</h3>
+    <p class="text">Änderungen hier gelten nur bis zum Neuladen. Um sie zu behalten, trage diese Zeilen im Block <code>CFG</code> am Anfang der HTML-Datei ein:</p>
     <pre id="endCode"></pre>
   </div>
 
   <div class="pane" id="paneVideo">
     <h3>SHOW ALS VIDEO SPEICHERN</h3>
-    <p class="text">Die Show wird Bild für Bild berechnet, nicht in Echtzeit aufgenommen. Das Video ruckelt deshalb nie. Mediabunny wird erst beim Start aus dem Internet geladen.</p>
+    <p class="text">Die Show wird Bild für Bild berechnet, nicht in Echtzeit aufgenommen. Das Video ruckelt deshalb nie.</p>
     <div class="vgitter">
       <label for="vFormat">Format</label>
       <select id="vFormat"><option value="mp4">MP4 (H.264)</option><option value="webm">WebM</option></select>
@@ -243,38 +243,33 @@
     </div>
     <div class="vfuss"><span id="vInfo"></span><button type="button" class="knopf" id="vStart">Video erstellen</button></div>
     <p class="text" id="vMsg" hidden></p>
-    <p class="zu">Das Endbild stellst du im Reiter Endbild ein. Zu kurze Musik beginnt von vorn und blendet am Ende aus.</p>
+    <p class="zu">Das Endbild stellst du im Reiter „Endbild“ ein. Ist die Musik kürzer als das Video, beginnt sie von vorn und blendet am Ende aus.</p>
   </div>
 
   <div class="pane" id="paneSetup">
-    <h3>FOTOS LADEN</h3>
-    <dl>
-      <dt>Ordner wählen</dt><dd>Beim Start den Fotoordner auswählen oder auf die Seite ziehen. Der Browser fragt eventuell nach einem Upload: Es wird nichts gesendet, die Fotos bleiben auf diesem Rechner.</dd>
-      <dt>Neu laden</dt><dd>Mit <kbd>F5</kbd> startet die Seite neu, dann den Ordner erneut wählen.</dd>
-      <dt>Datum</dt><dd>Die Reihenfolge „Datum“ nutzt das Änderungsdatum der Dateien.</dd>
-    </dl>
-    <h3>OPTISCHE EFFEKTE: TASTEN</h3>
+    <h3>EFFEKTE PER TASTE</h3>
     <dl id="effektListe"></dl>
-    <h3>EINSTELLUNGEN</h3>
-    <p class="text">Ganz oben in <code>diashow_webgl.html</code> steht der Block <code>CFG</code>. Datei mit dem Editor öffnen, Wert ändern, speichern und mit <kbd>F5</kbd> neu laden. Änderungen per Taste gelten nur bis zum Neuladen.</p>
+    <p class="text">Andere Fotos zeigen: Mit <kbd>F5</kbd> lädt die Seite neu, danach wählst du einen neuen Ordner.</p>
+    <h3>FEINEINSTELLUNG</h3>
+    <p class="text">Alle Werte stehen im Block <code>CFG</code> am Anfang dieser HTML-Datei. Zum dauerhaften Ändern die Datei in einem Texteditor öffnen, den Wert ändern, speichern und mit <kbd>F5</kbd> neu laden. Was du per Taste änderst, gilt nur bis zum Neuladen.</p>
     <dl id="cfgListe" style="margin-top:12px"></dl>
   </div>
 
   <div class="pane" id="paneAbout">
+    <p class="text">Eine Diashow im Browser: Deine Fotos landen nacheinander auf einem Tisch, mit Licht, Staub und Filmkorn. Alles läuft lokal, es gibt kein Konto und keine Übertragung.</p>
     <h3>ENTHALTENE SOFTWARE</h3>
     <dl>
       <dt>Mediabunny</dt><dd>Kodiert die Show zu einem Video. Copyright © 2026-present, Vanilagy und Mitwirkende. Lizenz: Mozilla Public License 2.0 (MPL-2.0). Projekt: mediabunny.dev</dd>
     </dl>
     <p class="text">Mediabunny wird unverändert verwendet. Der Quelltext von Mediabunny und der Lizenztext sind unter mediabunny.dev und mozilla.org/MPL/2.0 frei verfügbar. Die MPL-2.0 gilt nur für Mediabunny selbst, nicht für den übrigen Code dieser Diashow.</p>
-    <p class="text">Alle Fotos werden ausschließlich lokal im Browser verarbeitet. Es werden keine Daten gesendet.</p>
   </div>
-  <p class="zu">Die Show läuft im Hintergrund weiter.</p>
+  <p class="zu">Die Show läuft hinter diesem Fenster weiter. Mit <kbd>H</kbd> schließt du die Hilfe.</p>
 </div></div>
 
 <div id="meldung">
-  <p id="meldungText">Fotos auswählen</p>
+  <p id="meldungText">Deine Fotos als Diashow</p>
   <div id="balken" hidden><i></i></div>
-  <p id="meldungSub">Ordner mit den Fotos wählen oder auf diese Seite ziehen. Der Browser fragt eventuell nach einem Upload. Die Fotos bleiben auf diesem Rechner, es wird nichts gesendet.</p>
+  <p id="meldungSub">Wähle einen Ordner mit JPG- oder PNG-Fotos oder ziehe ihn auf diese Seite. Alles bleibt auf deinem Rechner. Der Browser spricht von „Hochladen“, es wird aber nichts gesendet.</p>
   <div id="wahl">
     <button type="button" class="knopf" id="btnOrdner">Fotoordner wählen</button>
     <button type="button" class="knopf zweit" id="btnDateien">Einzelne Fotos wählen</button>
@@ -291,7 +286,7 @@ const CFG = {
   REIHENFOLGE: "zufall",      // "zufall", "name" oder "datum" (Taste M schaltet live um)
   TITEL: false,               // Beschriftung aus dem Dateinamen (Taste T)
   TIEFENSCHAERFE: true,       // Tischrand weich, Mitte scharf (Taste B)
-  GLANZ: 0.4,                 // Glanz auf dem grossen Foto (Lichtstreifen und Glanzpunkte): 0.0 bis 1.0, 0 = aus (Taste G)
+  GLANZ: 0.4,                 // Glanz auf dem großen Foto (Lichtstreifen und Glanzpunkte): 0.0 bis 1.0, 0 = aus (Taste G)
   STAUB: true,                // Staub im Lichtkegel (Taste D)
   BOKEH: true,                // Große, unscharfe Lichter im Vordergrund des Staubs
   LICHTKEGEL_WANDERT: true,   // Der Lichtkegel schwenkt langsam und leuchtet den Haufen stellenweise an (Taste L)
@@ -301,15 +296,15 @@ const CFG = {
   KORN_STAERKE: 1,            // 1 = normal, 0.5 = dezent, 2 = deutlich
   CHROMA_AB: 1,               // Farbsaum zum Rand hin (chromatische Aberration), 0 = aus (Taste C)
   WOELBUNG: true,             // Das einfliegende Foto biegt sich im Flug
-  WOELBUNG_STAERKE: 1.5,      // Stärke der Biegung: 1 = Stand vorher, 1.5 = anderthalbfach, 0.5 = dezent
+  WOELBUNG_STAERKE: 1.5,      // Stärke der Biegung: 1 = normal, 1.5 = anderthalbfach, 0.5 = dezent
   LUFTSTOSS: true,            // Fotos in der Nähe rutschen beim Aufkommen leicht weg
   LUFTSTOSS_STAERKE: 2,       // 1 = leicht, 2 = doppelt so stark
   START_ANZAHL: 60,           // So viele Fotos liegen beim Start schon auf dem Tisch
   START_AUSSCHLIESSEN: false, // true: Startfotos werden später nicht mehr gross gezeigt
   INTERVAL: 5000,             // Millisekunden pro Foto (Pfeil hoch/runter ändert das live)
   ALTERUNG: 0.004,            // Wie schnell tiefer liegende Fotos dunkler werden (0 = aus)
-  TEX_TISCH: 512,             // Texturgrösse der Fotos auf dem Tisch (kleiner = weniger Grafikspeicher)
-  TEX_GROSS: 2048,            // Texturgrösse des grossen Fotos
+  TEX_TISCH: 512,             // Texturgröße der Fotos auf dem Tisch (kleiner = weniger Grafikspeicher)
+  TEX_GROSS: 2048,            // Texturgröße des großen Fotos
   MAX_DPR: 2,                 // Maximale Pixeldichte (1 = am schnellsten)
   AUTO_QUALITAET: true,       // Senkt die Auflösung selbst, wenn der Rechner nicht mitkommt
   ENDE: "loop",               // Nach dem letzten Foto: "loop" (von vorn), "stop" (stehen bleiben) oder "endbild"
@@ -373,8 +368,8 @@ const natural = (a, b) => a.localeCompare(b, 'de', { numeric: true, sensitivity:
 const canvas = $('gl');
 const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
 if (!gl) {
-  $('meldungText').textContent = 'WebGL 2 wird hier nicht unterstützt';
-  $('meldungSub').textContent = 'Bitte einen aktuellen Chrome, Edge oder Firefox benutzen oder die Canvas Variante (diashow.html) nehmen.';
+  $('meldungText').textContent = 'Dein Browser unterstützt WebGL 2 nicht';
+  $('meldungSub').textContent = 'Bitte einen aktuellen Chrome, Edge oder Firefox verwenden.';
   $('wahl').hidden = true; return;
 }
 const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
@@ -1593,7 +1588,7 @@ let MB = null;
 async function ladeMediabunny() {
   if (MB) return MB;
   try { MB = await import(MB_URL); }
-  catch (e) { console.error(e); throw new Error('Mediabunny konnte nicht geladen werden. Bitte die Internetverbindung prüfen.'); }
+  catch (e) { console.error(e); throw new Error('Das Videomodul konnte nicht geladen werden. Bitte die Seite neu laden.'); }
   return MB;
 }
 const V_RES = { 720: [1280, 720], 1080: [1920, 1080], 2160: [3840, 2160] };
@@ -1719,7 +1714,7 @@ async function startVideo() {
         handle = null;
       }
     }
-    vSay('Lade Mediabunny …');
+    vSay('Videomodul wird geladen …');
     const mb = await ladeMediabunny();
     const vcodec = await mb.getFirstEncodableVideoCodec(mp4 ? ['avc', 'vp9'] : ['vp9', 'vp8'], { width: o.w, height: o.h, bitrate: bitrateFor(o, mp4 ? 'avc' : 'vp9'), frameRate: o.fps });
     if (!vcodec) throw new Error(mp4 ? 'Dieser Browser kann in dieser Auflösung kein H.264 kodieren. Bitte WebM oder eine kleinere Auflösung wählen.' : 'Dieser Browser kann in dieser Auflösung kein WebM kodieren. Bitte Chrome oder Edge benutzen.');
@@ -1940,8 +1935,8 @@ async function boot(files) {
   if (booted) return;
   items = toItems(files);
   if (!items.length) {
-    $('meldungText').textContent = 'Keine JPG oder PNG Fotos gefunden';
-    $('meldungSub').textContent = 'Bitte einen Ordner mit Fotos wählen oder auf diese Seite ziehen.';
+    $('meldungText').textContent = 'Keine JPG- oder PNG-Fotos gefunden';
+    $('meldungSub').textContent = 'Wähle einen anderen Ordner oder ziehe ihn auf diese Seite.';
     return;
   }
   booted = true;
@@ -1962,7 +1957,7 @@ async function boot(files) {
   $('meldung').classList.add('weg');
   try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {}
   await sleep(700);
-  flash('Taste H zeigt die Bedienung', 6000);
+  flash('Taste H öffnet die Hilfe', 6000);
   next();
 }
 

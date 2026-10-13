@@ -36,7 +36,6 @@ function ersetze(text, alt, neu) {
   if (text.split(alt).length !== 2) throw new Error(`Erwartet genau ein Vorkommen von: ${alt}`);
   return text.replace(alt, () => neu);
 }
-const HINWEIS_ALT = 'Mediabunny wird erst beim Start aus dem Internet geladen.';
 const IMPORT_ALT = 'try { MB = await import(MB_URL); }';
 
 // --- Diashow.html: Lib als text/plain einbetten, per Blob-URL importieren ---
@@ -47,14 +46,12 @@ einzel = ersetze(einzel, urlZeile.exec(quelle)[0],
   `const MB_QUELLE = () => document.getElementById('mb-src').textContent;`);
 einzel = ersetze(einzel, IMPORT_ALT,
   `try { MB = await import(URL.createObjectURL(new Blob([MB_QUELLE()], { type: 'text/javascript' }))); }`);
-einzel = ersetze(einzel, HINWEIS_ALT, 'Mediabunny ist eingebaut, das funktioniert auch offline.');
 einzel = ersetze(einzel, '</body>',
   `<script type="text/plain" id="mb-src">${eingebettet}</script>\n</body>`);
 
 // --- index.html: Lib lokal neben der Datei ---
 let server = quelle;
 server = ersetze(server, urlZeile.exec(quelle)[0], `const MB_URL = './vendor/mediabunny.min.mjs';`);
-server = ersetze(server, HINWEIS_ALT, 'Mediabunny wird erst beim Start vom eigenen Server geladen.');
 
 await mkdir(join(DIST, 'vendor'), { recursive: true });
 await writeFile(join(DIST, 'Diashow.html'), einzel);
