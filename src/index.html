@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Diashow</title>
+<title>Slideshow</title>
 <style>
   :root {
     --grund: #131918;
@@ -165,141 +165,141 @@
 <div id="hinweis"></div>
 <div id="perf" hidden></div>
 <div id="vpill" hidden>
-  <div class="zeile"><span id="vText"></span><span class="tasten"><button type="button" class="knopf zweit klein" id="vAbbruch" title="Esc bricht ebenfalls ab">Abbrechen</button><button type="button" class="knopf klein" id="vSpeichern" hidden>Speichern</button><button type="button" class="knopf zweit klein" id="vOk" hidden>Schließen</button></span></div>
+  <div class="zeile"><span id="vText"></span><span class="tasten"><button type="button" class="knopf zweit klein" id="vAbbruch" data-i18n="v.cancel" data-i18n-title="v.cancelTitle" title="Esc cancels as well">Cancel</button><button type="button" class="knopf klein" id="vSpeichern" data-i18n="v.save" hidden>Save</button><button type="button" class="knopf zweit klein" id="vOk" data-i18n="v.close" hidden>Close</button></span></div>
   <div class="balken"><i id="vBalken"></i></div>
 </div>
 
 <div id="hilfe"><div class="karte">
-  <h2>Hilfe</h2>
+  <h2 data-i18n="help.title">Help</h2>
   <div class="tabs">
-    <button type="button" data-tab="tasten" class="aktiv">Tasten</button>
-    <button type="button" data-tab="ende">Endbild</button>
-    <button type="button" data-tab="video">Video</button>
-    <button type="button" data-tab="setup">Anpassen</button>
-    <button type="button" data-tab="about">About</button>
+    <button type="button" data-tab="tasten" data-i18n="tab.keys" class="aktiv">Keys</button>
+    <button type="button" data-tab="ende" data-i18n="tab.end">Finale</button>
+    <button type="button" data-tab="video" data-i18n="tab.video">Video</button>
+    <button type="button" data-tab="setup" data-i18n="tab.tune">Customize</button>
+    <button type="button" data-tab="about" data-i18n="tab.about">About</button>
   </div>
 
   <div class="pane aktiv" id="paneTasten">
     <dl>
-      <dt><kbd>Leertaste</kbd></dt><dd>Pause und Weiter</dd>
-      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Voriges und nächstes Foto</dd>
-      <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Tempo ändern: mehr oder weniger Zeit pro Foto</dd>
-      <dt><kbd>M</kbd></dt><dd>Reihenfolge wechseln: zufällig, Dateiname, Datum (Änderungsdatum)</dd>
-      <dt><kbd>F</kbd></dt><dd>Vollbild (Doppelklick geht auch)</dd>
-      <dt><kbd>E</kbd></dt><dd>Endbild sofort ansehen</dd>
-      <dt><kbd>R</kbd></dt><dd>Show neu starten</dd>
-      <dt><kbd>P</kbd></dt><dd>Leistungsanzeige ein oder aus (für die Fehlersuche)</dd>
-      <dt><kbd>H</kbd></dt><dd>Diese Hilfe ein oder aus. Tasten für die Effekte stehen im Reiter „Anpassen“.</dd>
-      <dt><kbd>Tab</kbd></dt><dd>Zwischen den Reitern wechseln</dd>
+      <dt data-i18n-html="kp.space.dt"><kbd>Space</kbd></dt><dd data-i18n="kp.space">Pause and resume</dd>
+      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd data-i18n="kp.nav">Previous and next photo</dd>
+      <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd data-i18n="kp.speed">Change speed: more or less time per photo</dd>
+      <dt><kbd>M</kbd></dt><dd data-i18n="kp.order">Change order: random, file name, date (modified)</dd>
+      <dt><kbd>F</kbd></dt><dd data-i18n="kp.fs">Fullscreen (double-click works too)</dd>
+      <dt><kbd>E</kbd></dt><dd data-i18n="kp.finale">Preview the finale right away</dd>
+      <dt><kbd>R</kbd></dt><dd data-i18n="kp.restart">Restart the show</dd>
+      <dt><kbd>P</kbd></dt><dd data-i18n="kp.perf">Performance display on or off (for troubleshooting)</dd>
+      <dt><kbd>H</kbd></dt><dd data-i18n="kp.help">This help on or off. Keys for the effects are on the "Customize" tab.</dd>
+      <dt><kbd>Tab</kbd></dt><dd data-i18n="kp.tab">Switch between tabs</dd>
     </dl>
-    <h3>TOUCH</h3>
+    <h3 data-i18n="h.touch">TOUCH</h3>
     <dl>
-      <dt>Tippen links oder rechts</dt><dd>Voriges und nächstes Foto</dd>
-      <dt>Tippen in der Mitte</dt><dd>Pause und Weiter. Doppeltippen schaltet Vollbild ein oder aus.</dd>
-      <dt>Wischen</dt><dd>Nach links oder rechts: nächstes und voriges Foto</dd>
-      <dt>Lange drücken</dt><dd>Diese Hilfe öffnen.</dd>
+      <dt data-i18n="tt.tap.dt">Tap left or right</dt><dd data-i18n="tt.tap">Previous and next photo</dd>
+      <dt data-i18n="tt.mid.dt">Tap in the middle</dt><dd data-i18n="tt.mid">Pause and resume. Double-tap toggles fullscreen.</dd>
+      <dt data-i18n="tt.swipe.dt">Swipe</dt><dd data-i18n="tt.swipe">Left or right: next and previous photo</dd>
+      <dt data-i18n="tt.long.dt">Long press</dt><dd data-i18n="tt.long">Open this help.</dd>
     </dl>
     <p class="stand" id="hilfeStand"></p>
   </div>
 
   <div class="pane" id="paneEnde">
-    <h3>NACH DEM LETZTEN FOTO</h3>
+    <h3 data-i18n="h.afterLast">AFTER THE LAST PHOTO</h3>
     <div class="optionen">
-      <label><input type="radio" name="ende" value="loop"><span><b>Loop</b> Die Show beginnt von vorn.</span></label>
-      <label><input type="radio" name="ende" value="stop"><span><b>Stop</b> Das letzte Foto bleibt stehen.</span></label>
-      <label><input type="radio" name="ende" value="endbild"><span><b>Endbild</b> Die Fotos fliegen aus dem Haufen zu einem Motiv zusammen, darunter steht ein Schriftzug.</span></label>
+      <label><input type="radio" name="ende" value="loop"><span data-i18n-html="opt.loop"><b>Loop</b> The show starts over.</span></label>
+      <label><input type="radio" name="ende" value="stop"><span data-i18n-html="opt.stop"><b>Stop</b> The last photo stays on screen.</span></label>
+      <label><input type="radio" name="ende" value="endbild"><span data-i18n-html="opt.finale"><b>Finale</b> The photos fly from the pile and form a motif, with a caption below.</span></label>
     </div>
-    <h3>ENDBILD</h3>
+    <h3 data-i18n="h.finale">FINALE</h3>
     <div class="formular">
-      <label for="endForm">Form</label>
-      <select id="endForm"><option value="text">Text</option><option value="herz">Herz</option><option value="kreis">Kreis</option></select>
-      <label for="endMotiv">Motiv aus Fotos</label>
-      <textarea id="endMotiv" rows="2" placeholder="Danke" spellcheck="false"></textarea>
-      <label for="endText">Schriftzug unten</label>
-      <input type="text" id="endText" placeholder="leer lassen für keinen Schriftzug" spellcheck="false">
+      <label for="endForm" data-i18n="f.shape">Shape</label>
+      <select id="endForm"><option value="text" data-i18n="shape.text">Text</option><option value="herz" data-i18n="shape.heart">Heart</option><option value="kreis" data-i18n="shape.circle">Circle</option></select>
+      <label for="endMotiv" data-i18n="f.motif">Motif made of photos</label>
+      <textarea id="endMotiv" rows="2" placeholder="Thanks" data-i18n-ph="f.motifPh" spellcheck="false"></textarea>
+      <label for="endText" data-i18n="f.caption">Caption below</label>
+      <input type="text" id="endText" placeholder="leave empty for no caption" data-i18n-ph="f.captionPh" spellcheck="false">
     </div>
-    <p class="text">Das Motiv gilt nur bei der Form „Text“. Kurze, dicke Motive wie eine Zahl oder ein Name wirken am besten, mehrere Zeilen sind möglich.</p>
-    <button type="button" class="knopf" id="endVorschau" style="margin-top:10px">Endbild jetzt ansehen</button>
-    <h3>DAUERHAFT SPEICHERN</h3>
-    <p class="text"><span data-modus="offline">Änderungen hier gelten nur bis zum Neuladen. Um sie zu behalten, trage diese Zeilen im Block <code>CFG</code> am Anfang der HTML-Datei ein:</span><span data-modus="server">Änderungen hier gelten nur bis zum Neuladen. Um sie zu behalten, trage diese Zeilen in die Datei <code>config.yaml</code> auf dem Server ein:</span></p>
+    <p class="text" data-i18n="f.note">The motif only applies to the shape "Text". Short, bold motifs like a number or a name work best, several lines are possible.</p>
+    <button type="button" class="knopf" id="endVorschau" data-i18n="f.preview" style="margin-top:10px">Preview finale now</button>
+    <h3 data-i18n="h.save">SAVE PERMANENTLY</h3>
+    <p class="text"><span data-modus="offline" data-i18n-html="f.saveOffline"></span><span data-modus="server" data-i18n-html="f.saveServer"></span></p>
     <pre id="endCode"></pre>
   </div>
 
   <div class="pane" id="paneVideo">
-    <h3>SHOW ALS VIDEO SPEICHERN</h3>
-    <p class="text">Die Show wird Bild für Bild berechnet, nicht in Echtzeit aufgenommen. Das Video ruckelt deshalb nie.</p>
+    <h3 data-i18n="h.video">SAVE THE SHOW AS VIDEO</h3>
+    <p class="text" data-i18n="v.intro">The show is computed frame by frame, not recorded in real time. That is why the video never stutters.</p>
     <div class="vgitter">
-      <label for="vFormat">Format</label>
+      <label for="vFormat" data-i18n="v.format">Format</label>
       <select id="vFormat"><option value="mp4">MP4 (H.264)</option><option value="webm">WebM</option></select>
-      <label for="vRes">Auflösung</label>
+      <label for="vRes" data-i18n="v.res">Resolution</label>
       <select id="vRes"><option value="720">1280 × 720</option><option value="1080" selected>1920 × 1080</option><option value="2160">3840 × 2160</option></select>
-      <label for="vFps">Bildrate</label>
-      <select id="vFps"><option value="25">25 pro Sekunde</option><option value="30" selected>30 pro Sekunde</option><option value="60">60 pro Sekunde</option></select>
-      <label for="vQual">Qualität</label>
-      <select id="vQual"><option value="mittel">Mittel</option><option value="hoch" selected>Hoch</option><option value="sehr">Sehr hoch</option></select>
-      <label for="vSek">Zeit pro Foto</label>
-      <span><input type="number" id="vSek" min="2" max="30" step="1" value="5"> Sekunden</span>
-      <label for="vOrder">Reihenfolge</label>
-      <select id="vOrder"><option value="zufall">Zufällig</option><option value="name">Nach Dateiname</option><option value="datum">Nach Datum</option></select>
-      <label for="vEnde">Ende</label>
-      <select id="vEnde"><option value="endbild">Endbild</option><option value="stop">Letztes Foto</option></select>
-      <label for="vProbe">Probe</label>
-      <label class="haken"><input type="checkbox" id="vProbe"> nur 20 Sekunden</label>
+      <label for="vFps" data-i18n="v.fps">Frame rate</label>
+      <select id="vFps"><option value="25">25 fps</option><option value="30" selected>30 fps</option><option value="60">60 fps</option></select>
+      <label for="vQual" data-i18n="v.quality">Quality</label>
+      <select id="vQual"><option value="mittel" data-i18n="q.mid">Medium</option><option value="hoch" data-i18n="q.high" selected>High</option><option value="sehr" data-i18n="q.veryHigh">Very high</option></select>
+      <label for="vSek" data-i18n="v.time">Time per photo</label>
+      <span><input type="number" id="vSek" min="2" max="30" step="1" value="5"> <span data-i18n="v.seconds">seconds</span></span>
+      <label for="vOrder" data-i18n="v.order">Order</label>
+      <select id="vOrder"><option value="zufall" data-i18n="o.random">Random</option><option value="name" data-i18n="o.name">By file name</option><option value="datum" data-i18n="o.date">By date</option></select>
+      <label for="vEnde" data-i18n="v.end">Ending</label>
+      <select id="vEnde"><option value="endbild" data-i18n="e.finale">Finale</option><option value="stop" data-i18n="e.last">Last photo</option></select>
+      <label for="vProbe" data-i18n="v.test">Test run</label>
+      <label class="haken"><input type="checkbox" id="vProbe"> <span data-i18n="v.test20">only 20 seconds</span></label>
     </div>
     <div class="vmusik">
-      <button type="button" class="knopf zweit klein" id="vMusikBtn">Musik wählen</button>
-      <span id="vMusikName">Keine Musik</span>
-      <button type="button" class="knopf zweit klein" id="vMusikWeg" hidden>Entfernen</button>
+      <button type="button" class="knopf zweit klein" id="vMusikBtn" data-i18n="v.music">Choose music</button>
+      <span id="vMusikName" data-i18n="v.noMusic">No music</span>
+      <button type="button" class="knopf zweit klein" id="vMusikWeg" data-i18n="v.remove" hidden>Remove</button>
       <input type="file" id="vMusikIn" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" hidden>
     </div>
-    <div class="vfuss"><span id="vInfo"></span><button type="button" class="knopf" id="vStart">Video erstellen</button></div>
+    <div class="vfuss"><span id="vInfo"></span><button type="button" class="knopf" id="vStart" data-i18n="v.start">Create video</button></div>
     <p class="text" id="vMsg" hidden></p>
-    <p class="zu">Das Endbild stellst du im Reiter „Endbild“ ein. Ist die Musik kürzer als das Video, beginnt sie von vorn und blendet am Ende aus.</p>
+    <p class="zu" data-i18n="v.note">Set the finale on the "Finale" tab. If the music is shorter than the video, it starts over and fades out at the end.</p>
   </div>
 
   <div class="pane" id="paneSetup">
-    <h3>EFFEKTE PER TASTE</h3>
+    <h3 data-i18n="h.effects">EFFECTS BY KEY</h3>
     <dl id="effektListe"></dl>
-    <p class="text">Andere Fotos zeigen: Mit <kbd>F5</kbd> lädt die Seite neu, danach wählst du einen neuen Ordner.</p>
-    <h3>FEINEINSTELLUNG</h3>
-    <p class="text"><span data-modus="offline">Alle Werte stehen im Block <code>CFG</code> am Anfang dieser HTML-Datei. Zum dauerhaften Ändern die Datei in einem Texteditor öffnen, den Wert ändern, speichern und mit <kbd>F5</kbd> neu laden. Was du per Taste änderst, gilt nur bis zum Neuladen.</span><span data-modus="server">Dauerhafte Werte stehen unter <code>einstellungen</code> in der Datei <code>config.yaml</code> auf dem Server, mit den Namen aus dieser Liste. Was du per Taste änderst, gilt nur bis zum Neuladen.</span></p>
+    <p class="text" data-i18n-html="t.reload">To show other photos, press <kbd>F5</kbd> to reload the page, then choose a new folder.</p>
+    <h3 data-i18n="h.fine">FINE TUNING</h3>
+    <p class="text"><span data-modus="offline" data-i18n-html="t.fineOffline"></span><span data-modus="server" data-i18n-html="t.fineServer"></span></p>
     <dl id="cfgListe" style="margin-top:12px"></dl>
   </div>
 
   <div class="pane" id="paneAbout">
-    <p class="text">Eine Diashow im Browser: Deine Fotos landen nacheinander auf einem Tisch, mit Licht, Staub und Filmkorn. Alles läuft lokal, es gibt kein Konto und keine Übertragung.</p>
-    <h3>ENTHALTENE SOFTWARE</h3>
+    <p class="text" data-i18n="about.intro">A slideshow in your browser: your photos land on a table one after another, with light, dust and film grain. Everything runs locally, there is no account and nothing is transmitted.</p>
+    <h3 data-i18n="h.software">INCLUDED SOFTWARE</h3>
     <dl>
-      <dt>Mediabunny</dt><dd>Kodiert die Show zu einem Video. Copyright © 2026-present, Vanilagy und Mitwirkende. Lizenz: Mozilla Public License 2.0 (MPL-2.0). Projekt: mediabunny.dev</dd>
+      <dt>Mediabunny</dt><dd data-i18n="about.mb">Encodes the show into a video. Copyright © 2026-present, Vanilagy and contributors. License: Mozilla Public License 2.0 (MPL-2.0). Project: mediabunny.dev</dd>
     </dl>
     <dl data-modus="server">
-      <dt>js-yaml</dt><dd>Liest die Konfigurationsdatei. Copyright © Vitaly Puzrin und Mitwirkende. Lizenz: MIT. Projekt: github.com/nodeca/js-yaml</dd>
+      <dt>js-yaml</dt><dd data-i18n="about.yaml">Reads the configuration file. Copyright © Vitaly Puzrin and contributors. License: MIT. Project: github.com/nodeca/js-yaml</dd>
     </dl>
-    <p class="text">Mediabunny wird unverändert verwendet. Der Quelltext von Mediabunny und der Lizenztext sind unter mediabunny.dev und mozilla.org/MPL/2.0 frei verfügbar. Die MPL-2.0 gilt nur für Mediabunny selbst, nicht für den übrigen Code dieser Diashow.</p>
+    <p class="text" data-i18n="about.mbNote">Mediabunny is used unmodified. The source code of Mediabunny and the license text are freely available at mediabunny.dev and mozilla.org/MPL/2.0. The MPL-2.0 applies to Mediabunny only, not to the rest of the code of this slideshow.</p>
   </div>
-  <p class="zu">Die Show läuft hinter diesem Fenster weiter. Zum Schließen neben das Fenster tippen oder <kbd>H</kbd> drücken.</p>
+  <p class="zu" data-i18n-html="help.footer">The show keeps running behind this window. To close it, tap next to the window or press <kbd>H</kbd>.</p>
 </div></div>
 
 <div id="meldung">
-  <p id="meldungText">Deine Fotos als Diashow</p>
+  <p id="meldungText" data-i18n="start.title">Your photos as a slideshow</p>
   <div id="balken" hidden><i></i></div>
-  <p id="meldungSub">Wähle einen Ordner mit JPG- oder PNG-Fotos oder ziehe ihn auf diese Seite. Alles bleibt auf deinem Rechner. Der Browser spricht von „Hochladen“, es wird aber nichts gesendet.</p>
+  <p id="meldungSub" data-i18n="start.sub">Choose a folder of JPG or PNG photos or drop it on this page. Everything stays on your computer. Your browser may say "upload", but nothing is sent.</p>
   <div id="wahl">
-    <button type="button" class="knopf" id="btnOrdner">Fotoordner wählen</button>
-    <button type="button" class="knopf zweit" id="btnDateien">Einzelne Fotos wählen</button>
-    <button type="button" class="knopf zweit" id="btnDemo" hidden>Demo ansehen</button>
+    <button type="button" class="knopf" id="btnOrdner" data-i18n="start.folder">Choose photo folder</button>
+    <button type="button" class="knopf zweit" id="btnDateien" data-i18n="start.files">Choose single photos</button>
+    <button type="button" class="knopf zweit" id="btnDemo" data-i18n="start.demo" hidden>View demo</button>
   </div>
   <div id="kurz">
-    <div><h4>Tastatur</h4>
-      <p><kbd>Leertaste</kbd> Pause</p>
-      <p><kbd>←</kbd> <kbd>→</kbd> Blättern</p>
-      <p><kbd>F</kbd> Vollbild</p>
-      <p><kbd>H</kbd> Hilfe</p></div>
-    <div><h4>Touch</h4>
-      <p>Links / rechts tippen: Blättern</p>
-      <p>Mitte tippen: Pause</p>
-      <p>Mitte doppeltippen: Vollbild</p>
-      <p>Lange drücken: Hilfe</p></div>
+    <div><h4 data-i18n="kurz.keyboard">Keyboard</h4>
+      <p data-i18n-html="kurz.k1"><kbd>Space</kbd> Pause</p>
+      <p data-i18n-html="kurz.k2"><kbd>←</kbd> <kbd>→</kbd> Browse</p>
+      <p data-i18n-html="kurz.k3"><kbd>F</kbd> Fullscreen</p>
+      <p data-i18n-html="kurz.k4"><kbd>H</kbd> Help</p></div>
+    <div><h4 data-i18n="kurz.touch">Touch</h4>
+      <p data-i18n="kurz.t1">Tap left / right: browse</p>
+      <p data-i18n="kurz.t2">Tap middle: pause</p>
+      <p data-i18n="kurz.t3">Double-tap middle: fullscreen</p>
+      <p data-i18n="kurz.t4">Long press: help</p></div>
   </div>
   <input type="file" id="inOrdner" webkitdirectory multiple hidden>
   <input type="file" id="inDateien" accept="image/jpeg,image/png" multiple hidden>
@@ -310,6 +310,7 @@
    Einstellungen
    ==================================================================== */
 const CFG = {
+  SPRACHE: "de",              // Startsprache ohne #/en oder #/de in der Adresse: "en" oder "de"
   REIHENFOLGE: "zufall",      // "zufall", "name" oder "datum" (Taste M schaltet live um)
   TITEL: false,               // Beschriftung aus dem Dateinamen (Taste T)
   TIEFENSCHAERFE: true,       // Tischrand weich, Mitte scharf (Taste B)
@@ -337,8 +338,8 @@ const CFG = {
   ENDE: "loop",               // Nach dem letzten Foto: "loop" (von vorn), "stop" (stehen bleiben) oder "endbild"
   FINALE: {                   // Das Endbild: die Fotos fliegen aus dem Haufen zu einem Motiv zusammen
     FORM: "herz",             // Was die Fotos am Ende bilden: "text", "herz" oder "kreis"
-    MOTIV: "Danke",           // Bei FORM "text": der Text aus Fotos, mehrzeilig mit \n, z. B. "Vielen\nDank"
-    TEXT: "Danke fürs Anschauen",   // Schriftzug unten, "" = kein Schriftzug
+    MOTIV: "auto",               // Bei FORM "text": der Text aus Fotos, mehrzeilig mit \n, z. B. "Vielen\nDank"
+    TEXT: "auto",                   // Schriftzug unten, "" = kein Schriftzug
   }
 };
 </script>
@@ -355,10 +356,10 @@ const DEMO = { bilder: [] };
 const istObjekt = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 function mischeConfig(ziel, quelle, pfad) {
   for (const [k, v] of Object.entries(quelle)) {
-    if (!(k in ziel)) { console.warn('config.yaml: unbekannter Schlüssel ' + pfad + k); continue; }
-    if (istObjekt(ziel[k])) { if (istObjekt(v)) mischeConfig(ziel[k], v, pfad + k + '.'); else console.warn('config.yaml: ' + pfad + k + ' muss ein Block sein'); }
+    if (!(k in ziel)) { console.warn('config.yaml: unknown key ' + pfad + k); continue; }
+    if (istObjekt(ziel[k])) { if (istObjekt(v)) mischeConfig(ziel[k], v, pfad + k + '.'); else console.warn('config.yaml: ' + pfad + k + ' must be a block'); }
     else if (typeof v === typeof ziel[k]) ziel[k] = v;
-    else console.warn('config.yaml: ' + pfad + k + ' hat den falschen Typ (erwartet ' + typeof ziel[k] + ')');
+    else console.warn('config.yaml: ' + pfad + k + ' has the wrong type (expected ' + typeof ziel[k] + ')');
   }
 }
 async function ladeKonfig() {
@@ -369,19 +370,282 @@ async function ladeKonfig() {
       if (!res.ok || /html/i.test(res.headers.get('content-type') || '')) return;   // keine Datei, oder der Server liefert die Seite selbst
       const text = await res.text();
       const cfg = (await import(YAML_URL)).load(text);
-      if (!istObjekt(cfg)) { console.warn('config.yaml: erwartet einen Block mit "einstellungen" und "demo"'); return; }
+      if (!istObjekt(cfg)) { console.warn('config.yaml: expected a block with "einstellungen" and "demo"'); return; }
       if (istObjekt(cfg.einstellungen)) mischeConfig(CFG, cfg.einstellungen, '');
       const bilder = istObjekt(cfg.demo) && Array.isArray(cfg.demo.bilder) ? cfg.demo.bilder : [];
       DEMO.bilder = bilder.filter(b => typeof b === 'string' && b.trim()).map(b => new URL(b.trim(), location.href).href);
     })();
-    await Promise.race([lade, new Promise((_, nein) => setTimeout(() => nein(new Error('Zeitüberschreitung')), 5000))]);
-  } catch (e) { console.warn('config.yaml konnte nicht gelesen werden:', e); }
+    await Promise.race([lade, new Promise((_, nein) => setTimeout(() => nein(new Error('timeout')), 5000))]);
+  } catch (e) { console.warn('config.yaml could not be read:', e); }
 }
+</script>
+<script>
+/* ====================================================================
+   Sprachen: Englisch ist die Quelle, Deutsch die Übersetzung.
+   Jeder Eintrag ist [Englisch, Deutsch]. Platzhalter in {geschweiften Klammern}.
+   Im HTML: data-i18n (Text), data-i18n-html (mit Markup), data-i18n-ph (Platzhalter), data-i18n-title.
+   Im Code: tx('schlüssel', { name: wert }).
+   ==================================================================== */
+const SPRACHEN = ['en', 'de'];
+let lang = SPRACHEN.includes(CFG.SPRACHE) ? CFG.SPRACHE : 'en';
+const TEXTE = {
+  'title': ['Slideshow', 'Diashow'],
+
+  /* Startseite */
+  'start.title': ['Your photos as a slideshow', 'Deine Fotos als Diashow'],
+  'start.sub': ['Choose a folder of JPG or PNG photos or drop it on this page. Everything stays on your computer. Your browser may say "upload", but nothing is sent.', 'Wähle einen Ordner mit JPG- oder PNG-Fotos oder ziehe ihn auf diese Seite. Alles bleibt auf deinem Rechner. Der Browser spricht von „Hochladen“, es wird aber nichts gesendet.'],
+  'start.folder': ['Choose photo folder', 'Fotoordner wählen'],
+  'start.files': ['Choose single photos', 'Einzelne Fotos wählen'],
+  'start.demo': ['View demo', 'Demo ansehen'],
+  'kurz.keyboard': ['Keyboard', 'Tastatur'],
+  'kurz.touch': ['Touch', 'Touch'],
+  'kurz.k1': ['<kbd>Space</kbd> Pause', '<kbd>Leertaste</kbd> Pause'],
+  'kurz.k2': ['<kbd>←</kbd> <kbd>→</kbd> Browse', '<kbd>←</kbd> <kbd>→</kbd> Blättern'],
+  'kurz.k3': ['<kbd>F</kbd> Fullscreen', '<kbd>F</kbd> Vollbild'],
+  'kurz.k4': ['<kbd>H</kbd> Help', '<kbd>H</kbd> Hilfe'],
+  'kurz.t1': ['Tap left / right: browse', 'Links / rechts tippen: Blättern'],
+  'kurz.t2': ['Tap middle: pause', 'Mitte tippen: Pause'],
+  'kurz.t3': ['Double-tap middle: fullscreen', 'Mitte doppeltippen: Vollbild'],
+  'kurz.t4': ['Long press: help', 'Lange drücken: Hilfe'],
+
+  /* Meldungen beim Start und im Betrieb */
+  'err.webgl': ['Your browser does not support WebGL 2', 'Dein Browser unterstützt WebGL 2 nicht'],
+  'err.webglSub': ['Please use a current version of Chrome, Edge or Firefox.', 'Bitte einen aktuellen Chrome, Edge oder Firefox verwenden.'],
+  'err.shader': ['Shader error', 'Shader-Fehler'],
+  'err.context': ['Graphics error. Please reload with F5.', 'Grafikfehler. Bitte mit F5 neu laden.'],
+  'demo.loading': ['Loading demo', 'Demo wird geladen'],
+  'demo.progress': ['{n} of {total} images loaded', '{n} von {total} Bildern geladen'],
+  'demo.fail': ['The demo could not be loaded', 'Die Demo konnte nicht geladen werden'],
+  'demo.failSub': ['Please check your internet connection and try again.', 'Bitte die Internetverbindung prüfen und es noch einmal versuchen.'],
+  'boot.none': ['No JPG or PNG photos found', 'Keine JPG- oder PNG-Fotos gefunden'],
+  'boot.noneSub': ['Choose another folder or drop it on this page.', 'Wähle einen anderen Ordner oder ziehe ihn auf diese Seite.'],
+  'boot.prep': ['Setting up the table', 'Der Tisch wird vorbereitet'],
+  'boot.progress': ['{done} of {total} starting photos, {items} photos in the show', '{done} von {total} Startfotos, insgesamt {items} Fotos in der Show'],
+  'boot.hintKey': ['Press H to open help', 'Taste H öffnet die Hilfe'],
+  'boot.hintTouch': ['Long press opens help', 'Lange drücken öffnet die Hilfe'],
+  'show.noReadable': ['No readable photos found.', 'Keine lesbaren Fotos gefunden.'],
+  'show.end': ['End of the show. Left arrow goes back, R restarts.', 'Ende der Show. Pfeil links geht zurück, R startet neu.'],
+
+  /* Einblendungen bei Tastendruck */
+  'glanz.on': ['Gloss on, strength {v}', 'Glanz an, Stärke {v}'],
+  'glanz.off': ['Gloss off', 'Glanz aus'],
+  'pause': ['Pause', 'Pause'],
+  'resume': ['Resume', 'Weiter'],
+  'order': ['Order: {v}', 'Reihenfolge: {v}'],
+  'mode.zufall': ['random', 'zufällig'],
+  'mode.name': ['by file name', 'nach Dateiname'],
+  'mode.datum': ['by modified date', 'nach Änderungsdatum'],
+  'title.on': ['Captions on', 'Titel an'],
+  'title.off': ['Captions off', 'Titel aus'],
+  'sw.on': ['{name} on', '{name} an'],
+  'sw.off': ['{name} off', '{name} aus'],
+  'n.dof': ['Depth of field', 'Tiefenschärfe'],
+  'n.dust': ['Dust', 'Staub'],
+  'n.beam': ['Moving light beam', 'Wandernder Lichtkegel'],
+  'grain': ['Film grain: {v}', 'Filmkorn: {v}'],
+  'fringe.on': ['Colour fringe on', 'Farbsaum an'],
+  'fringe.off': ['Colour fringe off', 'Farbsaum aus'],
+  'speed': ['Speed: {s} seconds per photo', 'Tempo: {s} Sekunden pro Foto'],
+  'ende.after': ['After the last photo: {v}', 'Nach dem letzten Foto: {v}'],
+  'ende.loop': ['Loop', 'Loop'],
+  'ende.stop': ['Stop', 'Stop'],
+  'ende.endbild': ['Finale', 'Endbild'],
+  'state.on': ['on', 'an'],
+  'state.off': ['off', 'aus'],
+  'strength': ['strength {v}', 'Stärke {v}'],
+
+  /* Hilfe: Kopf, Reiter, Fuß */
+  'help.title': ['Help', 'Hilfe'],
+  'tab.keys': ['Keys', 'Tasten'],
+  'tab.end': ['Finale', 'Endbild'],
+  'tab.video': ['Video', 'Video'],
+  'tab.tune': ['Customize', 'Anpassen'],
+  'tab.about': ['About', 'About'],
+  'help.footer': ['The show keeps running behind this window. To close it, tap next to the window or press <kbd>H</kbd>.', 'Die Show läuft hinter diesem Fenster weiter. Zum Schließen neben das Fenster tippen oder <kbd>H</kbd> drücken.'],
+  'help.state': ['Order: {order}. Speed: {s} seconds per photo. {state}.', 'Reihenfolge: {order}. Tempo: {s} Sekunden pro Foto. {state}.'],
+  'help.running': ['Running', 'Läuft'],
+  'help.paused': ['Paused', 'Pausiert'],
+
+  /* Hilfe: Tasten */
+  'kp.space.dt': ['<kbd>Space</kbd>', '<kbd>Leertaste</kbd>'],
+  'kp.space': ['Pause and resume', 'Pause und Weiter'],
+  'kp.nav': ['Previous and next photo', 'Voriges und nächstes Foto'],
+  'kp.speed': ['Change speed: more or less time per photo', 'Tempo ändern: mehr oder weniger Zeit pro Foto'],
+  'kp.order': ['Change order: random, file name, date (modified)', 'Reihenfolge wechseln: zufällig, Dateiname, Datum (Änderungsdatum)'],
+  'kp.fs': ['Fullscreen (double-click works too)', 'Vollbild (Doppelklick geht auch)'],
+  'kp.finale': ['Preview the finale right away', 'Endbild sofort ansehen'],
+  'kp.restart': ['Restart the show', 'Show neu starten'],
+  'kp.perf': ['Performance display on or off (for troubleshooting)', 'Leistungsanzeige ein oder aus (für die Fehlersuche)'],
+  'kp.help': ['This help on or off. Keys for the effects are on the "Customize" tab.', 'Diese Hilfe ein oder aus. Tasten für die Effekte stehen im Reiter „Anpassen“.'],
+  'kp.tab': ['Switch between tabs', 'Zwischen den Reitern wechseln'],
+  'h.touch': ['TOUCH', 'TOUCH'],
+  'tt.tap.dt': ['Tap left or right', 'Tippen links oder rechts'],
+  'tt.tap': ['Previous and next photo', 'Voriges und nächstes Foto'],
+  'tt.mid.dt': ['Tap in the middle', 'Tippen in der Mitte'],
+  'tt.mid': ['Pause and resume. Double-tap toggles fullscreen.', 'Pause und Weiter. Doppeltippen schaltet Vollbild ein oder aus.'],
+  'tt.swipe.dt': ['Swipe', 'Wischen'],
+  'tt.swipe': ['Left or right: next and previous photo', 'Nach links oder rechts: nächstes und voriges Foto'],
+  'tt.long.dt': ['Long press', 'Lange drücken'],
+  'tt.long': ['Open this help.', 'Diese Hilfe öffnen.'],
+
+  /* Hilfe: Endbild */
+  'h.afterLast': ['AFTER THE LAST PHOTO', 'NACH DEM LETZTEN FOTO'],
+  'opt.loop': ['<b>Loop</b> The show starts over.', '<b>Loop</b> Die Show beginnt von vorn.'],
+  'opt.stop': ['<b>Stop</b> The last photo stays on screen.', '<b>Stop</b> Das letzte Foto bleibt stehen.'],
+  'opt.finale': ['<b>Finale</b> The photos fly from the pile and form a motif, with a caption below.', '<b>Endbild</b> Die Fotos fliegen aus dem Haufen zu einem Motiv zusammen, darunter steht ein Schriftzug.'],
+  'h.finale': ['FINALE', 'ENDBILD'],
+  'f.shape': ['Shape', 'Form'],
+  'shape.text': ['Text', 'Text'],
+  'shape.heart': ['Heart', 'Herz'],
+  'shape.circle': ['Circle', 'Kreis'],
+  'f.motif': ['Motif made of photos', 'Motiv aus Fotos'],
+  'f.motifPh': ['Thanks', 'Danke'],
+  'f.caption': ['Caption below', 'Schriftzug unten'],
+  'f.captionPh': ['leave empty for no caption', 'leer lassen für keinen Schriftzug'],
+  'f.note': ['The motif only applies to the shape "Text". Short, bold motifs like a number or a name work best, several lines are possible.', 'Das Motiv gilt nur bei der Form „Text“. Kurze, dicke Motive wie eine Zahl oder ein Name wirken am besten, mehrere Zeilen sind möglich.'],
+  'f.preview': ['Preview finale now', 'Endbild jetzt ansehen'],
+  'h.save': ['SAVE PERMANENTLY', 'DAUERHAFT SPEICHERN'],
+  'f.saveOffline': ['Changes here only last until you reload. To keep them, enter these lines in the <code>CFG</code> block at the top of the HTML file:', 'Änderungen hier gelten nur bis zum Neuladen. Um sie zu behalten, trage diese Zeilen im Block <code>CFG</code> am Anfang der HTML-Datei ein:'],
+  'f.saveServer': ['Changes here only last until you reload. To keep them, enter these lines in the file <code>config.yaml</code> on the server:', 'Änderungen hier gelten nur bis zum Neuladen. Um sie zu behalten, trage diese Zeilen in die Datei <code>config.yaml</code> auf dem Server ein:'],
+  'finale.motif': ['Thanks', 'Danke'],
+  'finale.text': ['Thank you for watching', 'Danke fürs Anschauen'],
+
+  /* Hilfe: Video */
+  'h.video': ['SAVE THE SHOW AS VIDEO', 'SHOW ALS VIDEO SPEICHERN'],
+  'v.intro': ['The show is computed frame by frame, not recorded in real time. That is why the video never stutters.', 'Die Show wird Bild für Bild berechnet, nicht in Echtzeit aufgenommen. Das Video ruckelt deshalb nie.'],
+  'v.format': ['Format', 'Format'],
+  'v.res': ['Resolution', 'Auflösung'],
+  'v.fps': ['Frame rate', 'Bildrate'],
+  'v.quality': ['Quality', 'Qualität'],
+  'q.mid': ['Medium', 'Mittel'],
+  'q.high': ['High', 'Hoch'],
+  'q.veryHigh': ['Very high', 'Sehr hoch'],
+  'v.time': ['Time per photo', 'Zeit pro Foto'],
+  'v.seconds': ['seconds', 'Sekunden'],
+  'v.order': ['Order', 'Reihenfolge'],
+  'o.random': ['Random', 'Zufällig'],
+  'o.name': ['By file name', 'Nach Dateiname'],
+  'o.date': ['By date', 'Nach Datum'],
+  'v.end': ['Ending', 'Ende'],
+  'e.finale': ['Finale', 'Endbild'],
+  'e.last': ['Last photo', 'Letztes Foto'],
+  'v.test': ['Test run', 'Probe'],
+  'v.test20': ['only 20 seconds', 'nur 20 Sekunden'],
+  'v.music': ['Choose music', 'Musik wählen'],
+  'v.noMusic': ['No music', 'Keine Musik'],
+  'v.remove': ['Remove', 'Entfernen'],
+  'v.start': ['Create video', 'Video erstellen'],
+  'v.note': ['Set the finale on the "Finale" tab. If the music is shorter than the video, it starts over and fades out at the end.', 'Das Endbild stellst du im Reiter „Endbild“ ein. Ist die Musik kürzer als das Video, beginnt sie von vorn und blendet am Ende aus.'],
+  'v.cancel': ['Cancel', 'Abbrechen'],
+  'v.cancelTitle': ['Esc cancels as well', 'Esc bricht ebenfalls ab'],
+  'v.save': ['Save', 'Speichern'],
+  'v.close': ['Close', 'Schließen'],
+  'v.needPhotos': ['Load photos first.', 'Zuerst Fotos laden.'],
+  'v.noEncoder': ['This browser cannot encode video. Please use Chrome or Edge.', 'Dieser Browser kann kein Video kodieren. Bitte Chrome oder Edge benutzen.'],
+  'v.info': ['{what}, length about {len}, file about {size}', '{what}, Länge ca. {len}, Datei ca. {size}'],
+  'v.infoTest': ['Test run', 'Probe'],
+  'v.infoPhotos': ['{n} photos', '{n} Fotos'],
+  'v.loadModule': ['Loading video module …', 'Videomodul wird geladen …'],
+  'v.moduleFail': ['The video module could not be loaded. Please reload the page.', 'Das Videomodul konnte nicht geladen werden. Bitte die Seite neu laden.'],
+  'v.noH264': ['This browser cannot encode H.264 at this resolution. Please choose WebM or a smaller resolution.', 'Dieser Browser kann in dieser Auflösung kein H.264 kodieren. Bitte WebM oder eine kleinere Auflösung wählen.'],
+  'v.noWebm': ['This browser cannot encode WebM at this resolution. Please use Chrome or Edge.', 'Dieser Browser kann in dieser Auflösung kein WebM kodieren. Bitte Chrome oder Edge benutzen.'],
+  'v.noAudio': ['This browser cannot encode the audio. Please remove the music.', 'Dieser Browser kann den Ton nicht kodieren. Bitte die Musik entfernen.'],
+  'v.sizeMismatch': ['The picture size {cw} x {ch} does not match the resolution {w} x {h}.', 'Die Bildgröße {cw} x {ch} passt nicht zur Auflösung {w} x {h}.'],
+  'v.noPhoto': ['No photo could be read.', 'Es konnte kein Foto gelesen werden.'],
+  'v.prepare': ['Setting up the table …', 'Der Tisch wird vorbereitet …'],
+  'v.prepareN': ['Setting up the table: {d} of {t}', 'Der Tisch wird vorbereitet: {d} von {t}'],
+  'v.progress': ['Photo {i} of {n}, video {tv} of about {tt}', 'Foto {i} von {n}, Video {tv} von ca. {tt}'],
+  'v.rest': [', about {r} left', ', noch ca. {r}'],
+  'v.finalizing': ['Finishing the file …', 'Die Datei wird abgeschlossen …'],
+  'v.cancelling': ['Cancelling …', 'Wird abgebrochen …'],
+  'v.done': ['Done: {name}, length {len}, {size}', 'Fertig: {name}, Länge {len}, {size}'],
+  'v.exotic': ['. This browser uses {what}, and not every player can play that. WebM is the safer choice then.', '. Dieser Browser nutzt {what}, nicht jeder Player spielt das ab. WebM ist dann die sicherere Wahl.'],
+  'v.vp9': ['VP9 instead of H.264', 'VP9 statt H.264'],
+  'v.opus': ['Opus instead of AAC', 'Opus statt AAC'],
+  'v.and': [' and ', ' und '],
+  'v.aborted': ['Cancelled. Nothing was saved.', 'Abgebrochen. Es wurde nichts gespeichert.'],
+  'v.reading': ['Reading {name} …', 'Lese {name} …'],
+  'v.musicBad': ['This file cannot be read.', 'Diese Datei lässt sich nicht lesen.'],
+  'v.fileName': ['Slideshow', 'Diashow'],
+  'perf': ['{fps} fps   Pixels {w} x {h}\nDraw calls {draws}   Table {vis} of {pile} visible\nTextures {tex}   about {mb} MB', '{fps} fps   Pixel {w} x {h}\nZeichenaufrufe {draws}   Tisch {vis} von {pile} sichtbar\nTexturen {tex}   ca. {mb} MB'],
+
+  /* Hilfe: Anpassen */
+  'h.effects': ['EFFECTS BY KEY', 'EFFEKTE PER TASTE'],
+  't.reload': ['To show other photos, press <kbd>F5</kbd> to reload the page, then choose a new folder.', 'Andere Fotos zeigen: Mit <kbd>F5</kbd> lädt die Seite neu, danach wählst du einen neuen Ordner.'],
+  'h.fine': ['FINE TUNING', 'FEINEINSTELLUNG'],
+  't.fineOffline': ['All values are in the <code>CFG</code> block at the top of this HTML file. To change one permanently, open the file in a text editor, change the value, save, and reload with <kbd>F5</kbd>. Anything you change with a key only lasts until you reload.', 'Alle Werte stehen im Block <code>CFG</code> am Anfang dieser HTML-Datei. Zum dauerhaften Ändern die Datei in einem Texteditor öffnen, den Wert ändern, speichern und mit <kbd>F5</kbd> neu laden. Was du per Taste änderst, gilt nur bis zum Neuladen.'],
+  't.fineServer': ['Permanent values go under <code>einstellungen</code> in the file <code>config.yaml</code> on the server, using the names from this list. Anything you change with a key only lasts until you reload.', 'Dauerhafte Werte stehen unter <code>einstellungen</code> in der Datei <code>config.yaml</code> auf dem Server, mit den Namen aus dieser Liste. Was du per Taste änderst, gilt nur bis zum Neuladen.'],
+  'current': ['Current: {v}', 'Aktuell: {v}'],
+  'eff.T': ['Captions from the file name on or off', 'Titel aus dem Dateinamen ein oder aus'],
+  'eff.B': ['Depth of field: table edge soft, centre sharp', 'Tiefenschärfe: Tischrand weich, Mitte scharf'],
+  'eff.G': ['Gloss on arrival on or off (strength 0.0 to 1.0 in the settings)', 'Glanz beim Einflug ein oder aus (Stärke 0.0 bis 1.0 in den Einstellungen)'],
+  'eff.D': ['Dust in the light beam on or off', 'Staub im Lichtkegel ein oder aus'],
+  'eff.L': ['Moving light beam on or off (off: the beam stays put)', 'Wandernder Lichtkegel ein oder aus (aus: der Kegel bleibt stehen)'],
+  'eff.K': ['Change film grain, from fine to coarse, "off" at the end', 'Filmkorn wechseln, von fein nach grob, am Ende „aus“'],
+  'eff.C': ['Colour fringe towards the edge (chromatic aberration) on or off', 'Farbsaum zum Rand (chromatische Aberration) ein oder aus'],
+  'cfg.SPRACHE': ['Start language without #/en or #/de in the address: "en" or "de"', 'Startsprache ohne #/en oder #/de in der Adresse: "en" oder "de"'],
+  'cfg.REIHENFOLGE': ['What the show starts with: "zufall" (random), "name" or "datum" (date)', '"zufall", "name" oder "datum": womit die Show startet'],
+  'cfg.TITEL': ['Captions from the file name on or off', 'Beschriftung aus dem Dateinamen ein oder aus'],
+  'cfg.TIEFENSCHAERFE': ['Table edge soft, centre sharp', 'Tischrand weich, Mitte scharf'],
+  'cfg.GLANZ': ['Gloss strength (light streaks and highlights), 0.0 to 1.0, 0 is off', 'Stärke des Glanzes (Lichtstreifen und Glanzpunkte), 0.0 bis 1.0, 0 ist aus'],
+  'cfg.STAUB': ['Dust in the light beam', 'Staub im Lichtkegel'],
+  'cfg.BOKEH': ['Large, blurry lights in front of the dust', 'Große, unscharfe Lichter im Vordergrund des Staubs'],
+  'cfg.LICHTKEGEL_WANDERT': ['The light beam slowly sweeps and lights up parts of the pile', 'Lichtkegel schwenkt langsam und leuchtet den Haufen stellenweise an'],
+  'cfg.STAUB_MITZUG': ['The arriving photo drags the dust along a little', 'Das einfliegende Foto zieht den Staub ein Stück mit'],
+  'cfg.KORN': ['Film stock for the grain, fine to coarse: "vision3-50d", "vision3-250d", "vision3-500t", "vision3-500t-16mm", "tri-x", "hp5", "super8" or "aus" (off)', 'Filmmaterial für das Korn, von fein nach grob: "vision3-50d", "vision3-250d", "vision3-500t", "vision3-500t-16mm", "tri-x", "hp5", "super8" oder "aus"'],
+  'cfg.KORN_STAERKE': ['Grain strength: 1 normal, 0.5 subtle, 2 strong', 'Stärke des Korns: 1 normal, 0.5 dezent, 2 deutlich'],
+  'cfg.CHROMA_AB': ['Colour fringe towards the edge of the picture, 1 normal, 0 off', 'Farbsaum zum Bildrand hin, 1 normal, 0 aus'],
+  'cfg.WOELBUNG': ['The arriving photo bends in flight', 'Das einfliegende Foto biegt sich im Flug'],
+  'cfg.WOELBUNG_STAERKE': ['Bend strength: 1 is normal, 1.5 one and a half times, 0.5 subtle', 'Stärke der Biegung: 1 ist normal, 1.5 anderthalbfach, 0.5 dezent'],
+  'cfg.LUFTSTOSS': ['Nearby photos slide away slightly when a photo lands', 'Fotos in der Nähe rutschen beim Aufkommen leicht weg'],
+  'cfg.LUFTSTOSS_STAERKE': ['Strength of the air push, 1 is light, 2 twice as strong', 'Stärke des Luftstoßes, 1 ist leicht, 2 doppelt so stark'],
+  'cfg.START_ANZAHL': ['Photos already on the table at the start. Fewer loads faster', 'Fotos, die beim Start schon auf dem Tisch liegen. Weniger lädt schneller'],
+  'cfg.START_AUSSCHLIESSEN': ['true: starting photos are not shown large later', 'true: Startfotos werden später nicht mehr groß gezeigt'],
+  'cfg.INTERVAL': ['Time per photo in milliseconds, 5000 is 5 seconds', 'Zeit pro Foto in Millisekunden, 5000 sind 5 Sekunden'],
+  'cfg.ALTERUNG': ['How fast photos lower in the pile darken, 0 is off', 'Wie schnell tiefer liegende Fotos dunkler werden, 0 ist aus'],
+  'cfg.TEX_TISCH': ['Texture size of the table photos, 384 saves graphics memory', 'Texturgröße der Tischfotos, 384 spart Grafikspeicher'],
+  'cfg.TEX_GROSS': ['Texture size of the large photo, 2048 is enough for 4K', 'Texturgröße des großen Fotos, 2048 reicht bis 4K'],
+  'cfg.MAX_DPR': ['Maximum pixel density, 1 is fastest', 'Maximale Pixeldichte, 1 ist am schnellsten'],
+  'cfg.AUTO_QUALITAET': ['Lowers the resolution by itself when the computer cannot keep up', 'Senkt die Auflösung selbst, wenn der Rechner nicht mitkommt'],
+  'cfg.ENDE': ['After the last photo: "loop" starts over, "stop" stays on the last photo, "endbild" shows the finale', 'Nach dem letzten Foto: "loop" beginnt von vorn, "stop" bleibt stehen, "endbild" zeigt das Endbild'],
+  'cfg.FINALE.FORM': ['Shape at the end: "text", "herz" (heart) or "kreis" (circle)', 'Form am Ende: "text", "herz" oder "kreis"'],
+  'cfg.FINALE.MOTIV': ['For "text": what the photos spell, several lines with \\n. "auto" uses the default of the current language', 'Bei "text": was die Fotos schreiben, mehrzeilig mit \\n. "auto" nimmt den Standard der Sprache'],
+  'cfg.FINALE.TEXT': ['Caption below, "" for none. "auto" uses the default of the current language', 'Schriftzug unten, "" für keinen. "auto" nimmt den Standard der Sprache'],
+
+  /* About */
+  'about.intro': ['A slideshow in your browser: your photos land on a table one after another, with light, dust and film grain. Everything runs locally, there is no account and nothing is transmitted.', 'Eine Diashow im Browser: Deine Fotos landen nacheinander auf einem Tisch, mit Licht, Staub und Filmkorn. Alles läuft lokal, es gibt kein Konto und keine Übertragung.'],
+  'h.software': ['INCLUDED SOFTWARE', 'ENTHALTENE SOFTWARE'],
+  'about.mb': ['Encodes the show into a video. Copyright © 2026-present, Vanilagy and contributors. License: Mozilla Public License 2.0 (MPL-2.0). Project: mediabunny.dev', 'Kodiert die Show zu einem Video. Copyright © 2026-present, Vanilagy und Mitwirkende. Lizenz: Mozilla Public License 2.0 (MPL-2.0). Projekt: mediabunny.dev'],
+  'about.yaml': ['Reads the configuration file. Copyright © Vitaly Puzrin and contributors. License: MIT. Project: github.com/nodeca/js-yaml', 'Liest die Konfigurationsdatei. Copyright © Vitaly Puzrin und Mitwirkende. Lizenz: MIT. Projekt: github.com/nodeca/js-yaml'],
+  'about.mbNote': ['Mediabunny is used unmodified. The source code of Mediabunny and the license text are freely available at mediabunny.dev and mozilla.org/MPL/2.0. The MPL-2.0 applies to Mediabunny only, not to the rest of the code of this slideshow.', 'Mediabunny wird unverändert verwendet. Der Quelltext von Mediabunny und der Lizenztext sind unter mediabunny.dev und mozilla.org/MPL/2.0 frei verfügbar. Die MPL-2.0 gilt nur für Mediabunny selbst, nicht für den übrigen Code dieser Diashow.']
+};
+/* Text in der aktuellen Sprache; fehlt er dort, gilt Englisch, fehlt er auch dort, der Schlüssel selbst */
+function tx(key, v) {
+  const e = TEXTE[key];
+  let s = e ? (e[SPRACHEN.indexOf(lang)] ?? e[0]) : key;
+  if (v) s = s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
+  return s;
+}
+/* Setzt einen Text samt Schlüssel, damit er beim Sprachwechsel mitwechselt. Ohne Schlüssel: fester Text. */
+function setT(el, key, v) { if (key) { el.dataset.i18n = key; el.textContent = tx(key, v); } else delete el.dataset.i18n; }
+const finaleText = () => CFG.FINALE.TEXT === 'auto' ? tx('finale.text') : CFG.FINALE.TEXT;
+const finaleMotiv = () => CFG.FINALE.MOTIV === 'auto' ? tx('finale.motif') : CFG.FINALE.MOTIV;
+const langHooks = [];   // Funktionen, die nach einem Sprachwechsel dynamische Texte neu bauen
+function applyI18n() {
+  document.documentElement.lang = lang; document.title = tx('title');
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = tx(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = tx(el.dataset.i18nHtml); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = tx(el.dataset.i18nPh); });
+  document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = tx(el.dataset.i18nTitle); });
+  langHooks.forEach(f => f());
+}
+function setLang(code) { if (SPRACHEN.includes(code) && code !== lang) { lang = code; applyI18n(); } }
 </script>
 <script>
 function starteDiashow() {
 'use strict';
 document.querySelectorAll('[data-modus]').forEach(el => { el.hidden = el.dataset.modus !== MODUS; });
+applyI18n();
 
 /* ---------- Helfer ---------- */
 const $ = id => document.getElementById(id);
@@ -426,19 +690,19 @@ function shuffle(a) {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
-const natural = (a, b) => a.localeCompare(b, 'de', { numeric: true, sensitivity: 'base' });
+const natural = (a, b) => a.localeCompare(b, lang, { numeric: true, sensitivity: 'base' });
 
 /* ---------- WebGL 2 ---------- */
 const canvas = $('gl');
 const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
 if (!gl) {
-  $('meldungText').textContent = 'Dein Browser unterstützt WebGL 2 nicht';
-  $('meldungSub').textContent = 'Bitte einen aktuellen Chrome, Edge oder Firefox verwenden.';
+  setT($('meldungText'), 'err.webgl');
+  setT($('meldungSub'), 'err.webglSub');
   $('wahl').hidden = $('kurz').hidden = true; return;
 }
 const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
 const maxAniso = aniso ? gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT) : 1;
-canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); flash('Grafikfehler. Bitte mit F5 neu laden.', 60000); });
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); flash(tx('err.context'), 60000); });
 
 /* ====================================================================
    Shader
@@ -705,7 +969,7 @@ try {
   pPhoto = makeProg(VS_PHOTO, FS_PHOTO); pShadow = makeProg(VS_PHOTO, FS_SHADOW); pPile = makeProg(VS_PHOTO, FS_PILE);
   pBlur = makeProg(VS_FULL, FS_BLUR); pComp = makeProg(VS_FULL, FS_COMP); pDust = makeProg(VS_DUST, FS_DUST); pPost = makeProg(VS_FULL, FS_POST);
 } catch (e) {
-  console.error(e); $('meldungText').textContent = 'Shader Fehler'; $('meldungSub').textContent = String(e.message || e).slice(0, 300); $('wahl').hidden = $('kurz').hidden = true; return;
+  console.error(e); setT($('meldungText'), 'err.shader'); setT($('meldungSub'), null); $('meldungSub').textContent = String(e.message || e).slice(0, 300); $('wahl').hidden = $('kurz').hidden = true; return;
 }
 
 /* ---------- Gitter, Staub ---------- */
@@ -787,7 +1051,7 @@ const fallers = [];         // Fotos im Fall
 let cur = null;             // grosses Foto
 let items = [], baseItems = [], seq = [], idx = -1, token = 0, playing = true, timer = 0, finaleOn = false;
 const MODI = ['zufall', 'name', 'datum'];
-const MODUS_TEXT = { zufall: 'zufällig', name: 'nach Dateiname', datum: 'nach Änderungsdatum' };
+const MODUS_TEXT = { get zufall() { return tx('mode.zufall'); }, get name() { return tx('mode.name'); }, get datum() { return tx('mode.datum'); } };
 let mode = MODI.includes(CFG.REIHENFOLGE) ? CFG.REIHENFOLGE : 'zufall';
 const pool = { cx: W / 2, cy: H * .47, rx: W * .42, ry: H * .52, i: 0 };
 const beam = { x: .55, y: .62 }, wake = { x: 0, y: 0 };   // Ziel des Lichtkegels, Mitzug des Staubs
@@ -1059,7 +1323,7 @@ CFG.GLANZ = CFG.GLANZ === true ? .4 : clamp(Number(CFG.GLANZ) || 0, 0, 1);
 let glanzLast = CFG.GLANZ > 0 ? CFG.GLANZ : .4;
 function toggleGlanz() {
   if (CFG.GLANZ > 0) { glanzLast = CFG.GLANZ; CFG.GLANZ = 0; } else CFG.GLANZ = glanzLast;
-  flash(CFG.GLANZ > 0 ? `Glanz an, Stärke ${CFG.GLANZ}` : 'Glanz aus');
+  flash(CFG.GLANZ > 0 ? tx('glanz.on', { v: CFG.GLANZ }) : tx('glanz.off'));
 }
 
 /* ---------- Luftstoss ---------- */
@@ -1324,7 +1588,7 @@ async function goInner(i, dir, user) {
   const P = await take(seq[i], fast);
   if (my !== token) { if (P) disposeP(P); return; }
   if (!P) {   // defekte Datei ueberspringen
-    if (++failStreak > seq.length + 1) { failStreak = 0; flash('Keine lesbaren Fotos gefunden.', 6000); return; }
+    if (++failStreak > seq.length + 1) { failStreak = 0; flash(tx('show.noReadable'), 6000); return; }
     if (dir > 0) return i + 1 < seq.length ? go(i + 1, 1, user) : ende(user);
     return i > 0 ? go(i - 1, -1, user) : go(i + 1, 1, user);
   }
@@ -1346,7 +1610,7 @@ function next(user) {
 function ende(user) {   // nach dem letzten Foto
   if (CFG.ENDE === 'endbild') return runFinale();
   if (video.on) { markEnd(nowMs() + 600); return; }   // Video ohne Endbild: kurz nach dem letzten Foto Schluss
-  if (CFG.ENDE === 'stop') { unlater(timer); flash('Ende der Show. Pfeil links geht zurück, R startet neu.', 6000); return; }
+  if (CFG.ENDE === 'stop') { unlater(timer); flash(tx('show.end'), 6000); return; }
   seq = order(baseItems, mode); idx = -1;   // Loop: von vorn, bei zufälliger Reihenfolge neu gemischt
   for (const [k, v] of [...cache]) { cache.delete(k); v.then(P => { if (P) disposeP(P); }); }
   for (let k = 0; k < 3; k++) prefetch(k);
@@ -1368,10 +1632,10 @@ async function runFinale() {
   finaleSprites = buildFinale();
   const total = Math.max(...finaleSprites.map(s => s.delay + s.dur)) + 200, t0 = nowMs();
   finaleT0 = t0; finaleTotal = total;
-  if (video.on) markEnd(t0 + total + (CFG.FINALE.TEXT ? 1100 : 200) + video.hold);   // Schriftzug eingeblendet, dann kurz stehen lassen
+  if (video.on) markEnd(t0 + total + (finaleText() ? 1100 : 200) + video.hold);   // Schriftzug eingeblendet, dann kurz stehen lassen
   later(() => {
     if (!finaleOn) return;
-    const text = CFG.FINALE.TEXT || '';
+    const text = finaleText() || '';
     if (video.on) {
       if (!text) return;
       const px = clamp(.054 * Math.min(W, H), 28, 76), L = textLayer(text, px, 1.15, 16, 3, .85, W * .88);
@@ -1416,7 +1680,7 @@ function buildFinale() {
   } else if (form === 'kreis') {
     o.beginPath(); o.arc(W / 2, cy0, Math.min(H * .33, W * .3), 0, Math.PI * 2); o.fill();
   } else {
-    const zeilen = String(CFG.FINALE.MOTIV || 'Danke').split('\n');
+    const zeilen = String(finaleMotiv() || tx('finale.motif')).split('\n');
     const face = px => `900 ${px}px "Arial Black","Segoe UI Black",Impact,sans-serif`;
     o.font = face(100);
     const breit = Math.max(...zeilen.map(z => o.measureText(z).width));
@@ -1476,59 +1740,33 @@ function flash(text, ms = 2200) {
   const h = $('hinweis'); h.textContent = text; h.classList.add('sichtbar');
   clearTimeout(hinweisT); hinweisT = setTimeout(() => h.classList.remove('sichtbar'), ms);
 }
-const DOKU = [
-  ['REIHENFOLGE', '"zufall", "name" oder "datum": womit die Show startet'],
-  ['TITEL', 'Beschriftung aus dem Dateinamen ein oder aus'],
-  ['TIEFENSCHAERFE', 'Tischrand weich, Mitte scharf'],
-  ['GLANZ', 'Stärke des Glanzes (Lichtstreifen und Glanzpunkte), 0.0 bis 1.0, 0 ist aus'],
-  ['STAUB', 'Staub im Lichtkegel'],
-  ['BOKEH', 'Große, unscharfe Lichter im Vordergrund des Staubs'],
-  ['LICHTKEGEL_WANDERT', 'Lichtkegel schwenkt langsam und leuchtet den Haufen stellenweise an'],
-  ['STAUB_MITZUG', 'Das einfliegende Foto zieht den Staub ein Stück mit'],
-  ['KORN', 'Filmmaterial für das Korn, von fein nach grob: "vision3-50d", "vision3-250d", "vision3-500t", "vision3-500t-16mm", "tri-x", "hp5", "super8" oder "aus"'],
-  ['KORN_STAERKE', 'Stärke des Korns: 1 normal, 0.5 dezent, 2 deutlich'],
-  ['CHROMA_AB', 'Farbsaum zum Bildrand hin, 1 normal, 0 aus'],
-  ['WOELBUNG', 'Das einfliegende Foto biegt sich im Flug'],
-  ['WOELBUNG_STAERKE', 'Stärke der Biegung: 1 ist normal, 1.5 anderthalbfach, 0.5 dezent'],
-  ['LUFTSTOSS', 'Fotos in der Nähe rutschen beim Aufkommen leicht weg'],
-  ['LUFTSTOSS_STAERKE', 'Stärke des Luftstoßes, 1 ist leicht, 2 doppelt so stark'],
-  ['START_ANZAHL', 'Fotos, die beim Start schon auf dem Tisch liegen. Weniger lädt schneller'],
-  ['START_AUSSCHLIESSEN', 'true: Startfotos werden später nicht mehr groß gezeigt'],
-  ['INTERVAL', 'Zeit pro Foto in Millisekunden, 5000 sind 5 Sekunden'],
-  ['ALTERUNG', 'Wie schnell tiefer liegende Fotos dunkler werden, 0 ist aus'],
-  ['TEX_TISCH', 'Texturgröße der Tischfotos, 384 spart Grafikspeicher'],
-  ['TEX_GROSS', 'Texturgröße des großen Fotos, 2048 reicht bis 4K'],
-  ['MAX_DPR', 'Maximale Pixeldichte, 1 ist am schnellsten'],
-  ['AUTO_QUALITAET', 'Senkt die Auflösung selbst, wenn der Rechner nicht mitkommt'],
-  ['ENDE', 'Nach dem letzten Foto: "loop" beginnt von vorn, "stop" bleibt stehen, "endbild" zeigt das Endbild'],
-  ['FINALE.FORM', 'Form am Ende: "text", "herz" oder "kreis"'],
-  ['FINALE.MOTIV', 'Bei "text": was die Fotos schreiben, mehrzeilig mit \\n'],
-  ['FINALE.TEXT', 'Schriftzug unten, "" für keinen']
-];
-const an = v => v ? 'an' : 'aus';
-const EFFEKTE = [   // Taste, Beschreibung, aktueller Stand
-  ['T', 'Titel aus dem Dateinamen ein oder aus', () => an(CFG.TITEL)],
-  ['B', 'Tiefenschärfe: Tischrand weich, Mitte scharf', () => an(CFG.TIEFENSCHAERFE)],
-  ['G', 'Glanz beim Einflug ein oder aus (Stärke 0.0 bis 1.0 in den Einstellungen)', () => CFG.GLANZ > 0 ? 'Stärke ' + CFG.GLANZ : 'aus'],
-  ['D', 'Staub im Lichtkegel ein oder aus', () => an(CFG.STAUB)],
-  ['L', 'Wandernder Lichtkegel ein oder aus (aus: der Kegel bleibt stehen)', () => an(CFG.LICHTKEGEL_WANDERT)],
-  ['K', 'Filmkorn wechseln, von fein nach grob, am Ende „aus“', () => stock ? stock.name : 'aus'],
-  ['C', 'Farbsaum zum Rand (chromatische Aberration) ein oder aus', () => an(CFG.CHROMA_AB > 0)]
+const DOKU = ['SPRACHE', 'REIHENFOLGE', 'TITEL', 'TIEFENSCHAERFE', 'GLANZ', 'STAUB', 'BOKEH', 'LICHTKEGEL_WANDERT', 'STAUB_MITZUG', 'KORN', 'KORN_STAERKE', 'CHROMA_AB',
+  'WOELBUNG', 'WOELBUNG_STAERKE', 'LUFTSTOSS', 'LUFTSTOSS_STAERKE', 'START_ANZAHL', 'START_AUSSCHLIESSEN', 'INTERVAL', 'ALTERUNG', 'TEX_TISCH', 'TEX_GROSS', 'MAX_DPR',
+  'AUTO_QUALITAET', 'ENDE', 'FINALE.FORM', 'FINALE.MOTIV', 'FINALE.TEXT'];   // Beschreibungen: TEXTE['cfg.<Name>']
+const an = v => tx(v ? 'state.on' : 'state.off');
+const EFFEKTE = [   // Taste, Schlüssel der Beschreibung, aktueller Stand
+  ['T', 'eff.T', () => an(CFG.TITEL)],
+  ['B', 'eff.B', () => an(CFG.TIEFENSCHAERFE)],
+  ['G', 'eff.G', () => CFG.GLANZ > 0 ? tx('strength', { v: CFG.GLANZ }) : tx('state.off')],
+  ['D', 'eff.D', () => an(CFG.STAUB)],
+  ['L', 'eff.L', () => an(CFG.LICHTKEGEL_WANDERT)],
+  ['K', 'eff.K', () => stock ? stock.name : tx('state.off')],
+  ['C', 'eff.C', () => an(CFG.CHROMA_AB > 0)]
 ];
 function baueSetup() {
   const el = $('effektListe'); el.textContent = '';
-  for (const [taste, text, stand] of EFFEKTE) {
+  for (const [taste, key, stand] of EFFEKTE) {
     const dt = document.createElement('dt'), dd = document.createElement('dd'), kb = document.createElement('kbd'), w = document.createElement('span');
     kb.textContent = taste; dt.appendChild(kb);
-    dd.append(text); w.className = 'wert'; w.textContent = 'Aktuell: ' + stand(); dd.appendChild(w);
+    dd.append(tx(key)); w.className = 'wert'; w.textContent = tx('current', { v: stand() }); dd.appendChild(w);
     el.append(dt, dd);
   }
   const dl = $('cfgListe'); dl.textContent = '';
-  for (const [name, text] of DOKU) {
+  for (const name of DOKU) {
     const v = name.startsWith('FINALE.') ? CFG.FINALE[name.slice(7)] : CFG[name];
     const dt = document.createElement('dt'), dd = document.createElement('dd'), c = document.createElement('code'), w = document.createElement('span');
     c.textContent = name; dt.appendChild(c);
-    dd.append(text); w.className = 'wert'; w.textContent = 'Aktuell: ' + JSON.stringify(v); dd.appendChild(w);
+    dd.append(tx('cfg.' + name)); w.className = 'wert'; w.textContent = tx('current', { v: JSON.stringify(v) }); dd.appendChild(w);
     dl.append(dt, dd);
   }
 }
@@ -1544,7 +1782,7 @@ function nextTab() {
   setTab(TABS[(TABS.indexOf(cur) + 1) % TABS.length]);
 }
 /* Reiter Endbild: Eingaben wirken sofort, gelten aber nur bis zum Neuladen */
-const ENDE_TEXT = { loop: 'Loop', stop: 'Stop', endbild: 'Endbild' };
+const ENDE_TEXT = { get loop() { return tx('ende.loop'); }, get stop() { return tx('ende.stop'); }, get endbild() { return tx('ende.endbild'); } };
 function endCode() {
   const F = CFG.FINALE, j = JSON.stringify;
   $('endCode').textContent = MODUS === 'server'
@@ -1553,11 +1791,11 @@ function endCode() {
 }
 function syncEnde() {
   document.querySelectorAll('input[name=ende]').forEach(r => { r.checked = r.value === CFG.ENDE; });
-  $('endForm').value = CFG.FINALE.FORM; $('endMotiv').value = CFG.FINALE.MOTIV; $('endText').value = CFG.FINALE.TEXT;
+  $('endForm').value = CFG.FINALE.FORM; $('endMotiv').value = finaleMotiv(); $('endText').value = finaleText();
   $('endMotiv').disabled = CFG.FINALE.FORM !== 'text'; endCode();
 }
 document.querySelectorAll('input[name=ende]').forEach(r => r.addEventListener('change', () => {
-  CFG.ENDE = r.value; endCode(); flash('Nach dem letzten Foto: ' + ENDE_TEXT[CFG.ENDE]);
+  CFG.ENDE = r.value; endCode(); flash(tx('ende.after', { v: ENDE_TEXT[CFG.ENDE] }));
 }));
 $('endForm').addEventListener('change', e => { CFG.FINALE.FORM = e.target.value; $('endMotiv').disabled = e.target.value !== 'text'; endCode(); });
 $('endMotiv').addEventListener('input', e => { CFG.FINALE.MOTIV = e.target.value; endCode(); });
@@ -1567,7 +1805,7 @@ document.querySelectorAll('#hilfe .tabs button').forEach(b =>
   b.addEventListener('click', e => { e.stopPropagation(); setTab(b.dataset.tab); b.blur(); }));
 $('hilfe').querySelector('.karte').addEventListener('click', e => e.stopPropagation());
 function hilfeStand() {
-  $('hilfeStand').textContent = `Reihenfolge: ${MODUS_TEXT[mode]}. Tempo: ${CFG.INTERVAL / 1000} Sekunden pro Foto. ${playing ? 'Läuft' : 'Pausiert'}.`;
+  $('hilfeStand').textContent = tx('help.state', { order: MODUS_TEXT[mode], s: CFG.INTERVAL / 1000, state: tx(playing ? 'help.running' : 'help.paused') });
 }
 function toggleHilfe(an) {
   const h = $('hilfe'); const auf = an === undefined ? !h.classList.contains('offen') : an;
@@ -1579,7 +1817,7 @@ $('hilfe').addEventListener('click', () => toggleHilfe(false));
 function setPlaying(v) {
   playing = v; unlater(timer);
   if (playing && !finaleOn && cur) timer = later(next, CFG.INTERVAL / 2);
-  flash(playing ? 'Weiter' : 'Pause');
+  flash(tx(playing ? 'resume' : 'pause'));
 }
 function toggleFullscreen() {
   if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
@@ -1591,7 +1829,7 @@ function toggleMode() {
   seq = seq.slice(0, idx + 1).concat(rest);
   for (const [k, v] of [...cache]) { cache.delete(k); v.then(P => { if (P) disposeP(P); }); }
   for (let k = 1; k <= 3; k++) prefetch(idx + k);
-  updateCounter(); flash('Reihenfolge: ' + MODUS_TEXT[mode]);
+  updateCounter(); flash(tx('order', { v: MODUS_TEXT[mode] }));
 }
 function toggleTitel() {
   CFG.TITEL = !CFG.TITEL;
@@ -1600,18 +1838,18 @@ function toggleTitel() {
     layoutHero(cur, true);
     if (CFG.TITEL) setTimeout(() => { if (cur && cur.settled) showTitle(cur); }, 560);
   }
-  flash(CFG.TITEL ? 'Titel an' : 'Titel aus');
+  flash(tx(CFG.TITEL ? 'title.on' : 'title.off'));
 }
-const schalter = (key, name) => () => { CFG[key] = !CFG[key]; flash(`${name} ${CFG[key] ? 'an' : 'aus'}`); };
-const toggleBlur = schalter('TIEFENSCHAERFE', 'Tiefenschärfe'), toggleStaub = schalter('STAUB', 'Staub');
-const toggleLicht = schalter('LICHTKEGEL_WANDERT', 'Wandernder Lichtkegel');
+const schalter = (key, nameKey) => () => { CFG[key] = !CFG[key]; flash(tx(CFG[key] ? 'sw.on' : 'sw.off', { name: tx(nameKey) })); };
+const toggleBlur = schalter('TIEFENSCHAERFE', 'n.dof'), toggleStaub = schalter('STAUB', 'n.dust');
+const toggleLicht = schalter('LICHTKEGEL_WANDERT', 'n.beam');
 function toggleKorn() {
   setStock(STOCK_IDS[(STOCK_IDS.indexOf(CFG.KORN) + 1) % STOCK_IDS.length]);
-  flash('Filmkorn: ' + (stock ? stock.name : 'aus'), 2800);
+  flash(tx('grain', { v: stock ? stock.name : tx('state.off') }), 2800);
 }
 function toggleChroma() {
   if (CFG.CHROMA_AB > 0) { caLast = CFG.CHROMA_AB; CFG.CHROMA_AB = 0; } else CFG.CHROMA_AB = caLast;
-  flash('Farbsaum ' + (CFG.CHROMA_AB > 0 ? 'an' : 'aus'));
+  flash(tx(CFG.CHROMA_AB > 0 ? 'fringe.on' : 'fringe.off'));
 }
 
 addEventListener('keydown', e => {
@@ -1622,8 +1860,8 @@ addEventListener('keydown', e => {
   if (k === ' ') { e.preventDefault(); if (!finaleOn) setPlaying(!playing); }
   else if (k === 'ArrowRight') { e.preventDefault(); if (e.repeat && performance.now() - lastNav < 130) return; next(true); }
   else if (k === 'ArrowLeft') { e.preventDefault(); if (e.repeat && performance.now() - lastNav < 130) return; prev(); }
-  else if (k === 'ArrowUp') { CFG.INTERVAL = Math.min(20000, CFG.INTERVAL + 1000); flash(`Tempo: ${CFG.INTERVAL / 1000} Sekunden pro Foto`); }
-  else if (k === 'ArrowDown') { CFG.INTERVAL = Math.max(2000, CFG.INTERVAL - 1000); flash(`Tempo: ${CFG.INTERVAL / 1000} Sekunden pro Foto`); }
+  else if (k === 'ArrowUp') { CFG.INTERVAL = Math.min(20000, CFG.INTERVAL + 1000); flash(tx('speed', { s: CFG.INTERVAL / 1000 })); }
+  else if (k === 'ArrowDown') { CFG.INTERVAL = Math.max(2000, CFG.INTERVAL - 1000); flash(tx('speed', { s: CFG.INTERVAL / 1000 })); }
   else if (k === 'f' || k === 'F') toggleFullscreen();
   else if (k === 'm' || k === 'M') toggleMode();
   else if (k === 't' || k === 'T') toggleTitel();
@@ -1690,7 +1928,7 @@ let MB = null;
 async function ladeMediabunny() {
   if (MB) return MB;
   try { MB = await import(MB_URL); }
-  catch (e) { console.error(e); throw new Error('Das Videomodul konnte nicht geladen werden. Bitte die Seite neu laden.'); }
+  catch (e) { console.error(e); throw new Error(tx('v.moduleFail')); }
   return MB;
 }
 const V_RES = { 720: [1280, 720], 1080: [1920, 1080], 2160: [3840, 2160] };
@@ -1711,14 +1949,14 @@ function fmtZeit(s) {
   s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = String(s % 60).padStart(2, '0');
   return h ? `${h}:${String(m).padStart(2, '0')}:${r}` : `${m}:${r}`;
 }
-const fmtGroesse = b => b >= 1e9 ? (b / 1e9).toFixed(1).replace('.', ',') + ' GB' : Math.max(1, Math.round(b / 1e6)) + ' MB';
+const fmtGroesse = b => b >= 1e9 ? (b / 1e9).toFixed(1).replace('.', lang === 'de' ? ',' : '.') + ' GB' : Math.max(1, Math.round(b / 1e6)) + ' MB';
 function videoInfo() {
   const o = videoOpts(), n = baseItems.length;
-  if (!n) { $('vInfo').textContent = 'Zuerst Fotos laden.'; return; }
+  if (!n) { $('vInfo').textContent = tx('v.needPhotos'); return; }
   let len = n * o.sec + (o.ende === 'endbild' ? 12 : 2);
   if (o.probe) len = Math.min(len, 21);
   const bits = bitrateFor(o, o.fmt === 'mp4' ? 'avc' : 'vp9') + (music ? V_TON : 0);
-  $('vInfo').textContent = `${o.probe ? 'Probe' : n + ' Fotos'}, Länge ca. ${fmtZeit(len)}, Datei ca. ${fmtGroesse(bits * len / 8)}`;
+  $('vInfo').textContent = tx('v.info', { what: o.probe ? tx('v.infoTest') : tx('v.infoPhotos', { n }), len: fmtZeit(len), size: fmtGroesse(bits * len / 8) });
 }
 let videoInit = false;
 function videoSync() {   // Vorgaben beim ersten Öffnen aus der laufenden Show übernehmen
@@ -1728,7 +1966,7 @@ function videoSync() {   // Vorgaben beim ersten Öffnen aus der laufenden Show 
     $('vOrder').value = mode;
     $('vEnde').value = CFG.ENDE === 'stop' ? 'stop' : 'endbild';
   }
-  if (!window.VideoEncoder) { vSay('Dieser Browser kann kein Video kodieren. Bitte Chrome oder Edge benutzen.', 'fehler'); $('vStart').disabled = true; }
+  if (!window.VideoEncoder) { vSay(tx('v.noEncoder'), 'fehler'); $('vStart').disabled = true; }
   else if (!video.busy) $('vStart').disabled = !baseItems.length;
   videoInfo();
 }
@@ -1741,7 +1979,7 @@ function pillTasten(zustand) {   // 'lauf', 'fertig' oder 'ende'
   $('vAbbruch').hidden = zustand !== 'lauf'; $('vAbbruch').disabled = false;
   $('vSpeichern').hidden = !(zustand === 'fertig' && video.blob); $('vOk').hidden = zustand === 'lauf';
 }
-function cancelVideo() { if (!video.on || video.cancel) return; video.cancel = true; $('vAbbruch').disabled = true; pill('Wird abgebrochen …'); }
+function cancelVideo() { if (!video.on || video.cancel) return; video.cancel = true; $('vAbbruch').disabled = true; pill(tx('v.cancelling')); }
 function saveBlob() {
   if (!video.blob) return;
   const a = document.createElement('a'); a.href = URL.createObjectURL(video.blob); a.download = video.blobName; document.body.appendChild(a); a.click(); a.remove();
@@ -1802,28 +2040,28 @@ function liveRestore(s) {
 
 async function startVideo() {
   if (video.on || video.busy) return;
-  if (!booted || !baseItems.length) { vSay('Zuerst Fotos laden.', 'fehler'); return; }
-  if (!window.VideoEncoder) { vSay('Dieser Browser kann kein Video kodieren. Bitte Chrome oder Edge benutzen.', 'fehler'); return; }
+  if (!booted || !baseItems.length) { vSay(tx('v.needPhotos'), 'fehler'); return; }
+  if (!window.VideoEncoder) { vSay(tx('v.noEncoder'), 'fehler'); return; }
   const o = videoOpts(), mp4 = o.fmt === 'mp4', ext = mp4 ? 'mp4' : 'webm', mime = mp4 ? 'video/mp4' : 'video/webm';
   video.busy = true; video.blob = null; $('vStart').disabled = true; vSay('');
   let handle = null, writable = null, output = null, live = null, tgt = null, wasEmpty = false, res = null, entered = false, wakeLock = null;
   try {
     if (window.showSaveFilePicker) {   // gleich beim Klick, der Dateidialog braucht die Nutzeraktion
       try {
-        handle = await window.showSaveFilePicker({ suggestedName: 'Fotoabend.' + ext, types: [{ description: mp4 ? 'MP4 Video' : 'WebM Video', accept: { [mime]: ['.' + ext] } }] });
+        handle = await window.showSaveFilePicker({ suggestedName: tx('v.fileName') + '.' + ext, types: [{ description: mp4 ? 'MP4 Video' : 'WebM Video', accept: { [mime]: ['.' + ext] } }] });
       } catch (e) {
         if (e && e.name === 'AbortError') return;
         handle = null;
       }
     }
-    vSay('Videomodul wird geladen …');
+    vSay(tx('v.loadModule'));
     const mb = await ladeMediabunny();
     const vcodec = await mb.getFirstEncodableVideoCodec(mp4 ? ['avc', 'vp9'] : ['vp9', 'vp8'], { width: o.w, height: o.h, bitrate: bitrateFor(o, mp4 ? 'avc' : 'vp9'), frameRate: o.fps });
-    if (!vcodec) throw new Error(mp4 ? 'Dieser Browser kann in dieser Auflösung kein H.264 kodieren. Bitte WebM oder eine kleinere Auflösung wählen.' : 'Dieser Browser kann in dieser Auflösung kein WebM kodieren. Bitte Chrome oder Edge benutzen.');
+    if (!vcodec) throw new Error(tx(mp4 ? 'v.noH264' : 'v.noWebm'));
     let acodec = null;
     if (music) {
       acodec = await mb.getFirstEncodableAudioCodec(mp4 ? ['aac', 'opus'] : ['opus', 'vorbis'], { numberOfChannels: Math.min(2, music.buffer.numberOfChannels), sampleRate: music.buffer.sampleRate });
-      if (!acodec) throw new Error('Dieser Browser kann den Ton nicht kodieren. Bitte die Musik entfernen.');
+      if (!acodec) throw new Error(tx('v.noAudio'));
     }
     if (handle) { wasEmpty = (await handle.getFile()).size === 0; writable = await handle.createWritable(); tgt = new mb.StreamTarget(writable, { chunked: true }); }
     else tgt = new mb.BufferTarget();
@@ -1838,15 +2076,15 @@ async function startVideo() {
     video.on = true; video.cancel = false; video.contentEnd = o.probe ? 20000 : Infinity; video.hold = 3000; video.dpr = o.h / 1080;
     vclock.on = true; vclock.t = 0; vclock.q.length = 0;
     H = 1080; W = Math.round(1080 * o.w / o.h);
-    document.body.classList.add('export'); toggleHilfe(false); pillTasten('lauf'); pill('Der Tisch wird vorbereitet …', 0);
+    document.body.classList.add('export'); toggleHilfe(false); pillTasten('lauf'); pill(tx('v.prepare'), 0);
     setupSize();
-    if (canvas.width !== o.w || canvas.height !== o.h) throw new Error(`Die Bildgröße ${canvas.width} x ${canvas.height} passt nicht zur Auflösung ${o.w} x ${o.h}.`);
+    if (canvas.width !== o.w || canvas.height !== o.h) throw new Error(tx('v.sizeMismatch', { cw: canvas.width, ch: canvas.height, w: o.w, h: o.h }));
     Object.assign(pool, { cx: W / 2, cy: H * .47, rx: W * .42, ry: H * .52, i: 0 });
     beam.x = .55; beam.y = .62; wake.x = wake.y = 0; wakeHero = null; dim = 0; blurAmt = CFG.TIEFENSCHAERFE ? 1 : 0; gusts.fill(0); lastGust = -1e9;
     { const bc = document.createElement('canvas'); bc.width = bc.height = 2; const bx = bc.getContext('2d'); bx.fillStyle = '#000'; bx.fillRect(0, 0, 2, 2); blackTex = upload(bc); }
 
     const start = shuffle(items.slice()).slice(0, Math.min(CFG.START_ANZAHL, items.length));
-    await seedTable(start, (d, t) => pill(`Der Tisch wird vorbereitet: ${d} von ${t}`, 0));
+    await seedTable(start, (d, total) => pill(tx('v.prepareN', { d, t: total }), 0));
     shuffle(pile); pileDirty = true;
     const sset = new Set(start);
     let vitems = CFG.START_AUSSCHLIESSEN ? items.filter(it => !sset.has(it)) : items.slice();
@@ -1872,28 +2110,28 @@ async function startVideo() {
       await vsrc.add(f / fps, 1 / fps);   // das Bild wird sofort beim Aufruf aus der Zeichenfläche übernommen
       f++;
       if (isFinite(video.contentEnd) && f * dtv >= video.contentEnd + VIDEO_AUSBLENDEN) break;
-      if (f % fps === 0 && !cur && !finaleOn && f > fps * 10) throw new Error('Es konnte kein Foto gelesen werden.');
+      if (f % fps === 0 && !cur && !finaleOn && f > fps * 10) throw new Error(tx('v.noPhoto'));
       if (feed && f % fps === 0) await feed(f / fps - 3, endSec());
       const wn = performance.now();
       if (wn - uiT > 250) {
         uiT = wn; const tv = f * dtv, frac = tv / totalEst(), el = (wn - wall0) / 1000, rest = el > 4 && frac > .01 ? el * (1 - frac) / frac : 0;
-        pill(`Foto ${Math.min(idx + 1, seq.length)} von ${seq.length}, Video ${fmtZeit(tv / 1000)} von ca. ${fmtZeit(totalEst() / 1000)}${rest ? ', noch ca. ' + fmtZeit(rest) : ''}`, frac);
+        pill(tx('v.progress', { i: Math.min(idx + 1, seq.length), n: seq.length, tv: fmtZeit(tv / 1000), tt: fmtZeit(totalEst() / 1000) }) + (rest ? tx('v.rest', { r: fmtZeit(rest) }) : ''), frac);
         await yieldTick();
       }
     }
     if (feed) await feed(f / fps, f / fps);
-    pill('Die Datei wird abgeschlossen …', 1);
+    pill(tx('v.finalizing'), 1);
     await output.finalize(); output = null;
     let size;
     if (handle) size = (await handle.getFile()).size;
-    else { video.blob = new Blob([tgt.buffer], { type: mime }); video.blobName = 'Fotoabend.' + ext; size = video.blob.size; }
-    const exot = [mp4 && vcodec !== 'avc' ? 'VP9 statt H.264' : '', mp4 && acodec === 'opus' ? 'Opus statt AAC' : ''].filter(Boolean).join(' und ');
-    res = { text: `Fertig: ${handle ? handle.name : video.blobName}, Länge ${fmtZeit(f / fps)}, ${fmtGroesse(size)}${exot ? `. Dieser Browser nutzt ${exot}, nicht jeder Player spielt das ab. WebM ist dann die sicherere Wahl.` : ''}`, kind: 'fertig' };
+    else { video.blob = new Blob([tgt.buffer], { type: mime }); video.blobName = tx('v.fileName') + '.' + ext; size = video.blob.size; }
+    const exot = [mp4 && vcodec !== 'avc' ? tx('v.vp9') : '', mp4 && acodec === 'opus' ? tx('v.opus') : ''].filter(Boolean).join(tx('v.and'));
+    res = { text: tx('v.done', { name: handle ? handle.name : video.blobName, len: fmtZeit(f / fps), size: fmtGroesse(size) }) + (exot ? tx('v.exotic', { what: exot }) : ''), kind: 'fertig' };
   } catch (e) {
     if (output) { try { await output.cancel(); } catch (e2) { /* schon geschlossen */ } }
     if (writable) { try { await writable.abort(); } catch (e2) { /* schon geschlossen */ } }
     if (handle && wasEmpty) { try { if ((await handle.getFile()).size === 0) await handle.remove(); } catch (e2) { /* leere Datei bleibt */ } }
-    if (e && e.message === 'abbruch') res = { text: 'Abgebrochen. Es wurde nichts gespeichert.', kind: 'ende' };
+    if (e && e.message === 'abbruch') res = { text: tx('v.aborted'), kind: 'ende' };
     else { console.error(e); res = { text: String((e && e.message) || e), kind: 'fehler' }; }
   } finally {
     if (wakeLock) { try { wakeLock.release(); } catch (e) { /* egal */ } }
@@ -1913,16 +2151,16 @@ for (const id of ['vFormat', 'vRes', 'vFps', 'vQual', 'vSek', 'vOrder', 'vEnde',
 $('vMusikBtn').addEventListener('click', e => { e.stopPropagation(); $('vMusikIn').click(); });
 $('vMusikIn').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  $('vMusikName').textContent = 'Lese ' + f.name + ' …';
+  setT($('vMusikName'), null); $('vMusikName').textContent = tx('v.reading', { name: f.name });
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 48000 });
     const buffer = await ctx.decodeAudioData(await f.arrayBuffer()); ctx.close();
     music = { name: f.name, buffer };
     $('vMusikName').textContent = `${f.name}, ${fmtZeit(buffer.duration)}`; $('vMusikWeg').hidden = false;
-  } catch (err) { music = null; $('vMusikName').textContent = 'Diese Datei lässt sich nicht lesen.'; $('vMusikWeg').hidden = true; }
+  } catch (err) { music = null; setT($('vMusikName'), 'v.musicBad'); $('vMusikWeg').hidden = true; }
   videoInfo();
 });
-$('vMusikWeg').addEventListener('click', e => { e.stopPropagation(); music = null; $('vMusikName').textContent = 'Keine Musik'; e.target.hidden = true; videoInfo(); });
+$('vMusikWeg').addEventListener('click', e => { e.stopPropagation(); music = null; setT($('vMusikName'), 'v.noMusic'); e.target.hidden = true; videoInfo(); });
 $('vMusikIn').addEventListener('click', e => e.stopPropagation());
 
 /* ====================================================================
@@ -1939,7 +2177,7 @@ function frame(now) {
   if (now - fpsT >= 500) {
     fps = fpsN * 1000 / (now - fpsT); fpsN = 0; fpsT = now;
     if (!$('perf').hidden) {
-      $('perf').textContent = `${fps.toFixed(0)} fps   Pixel ${canvas.width} x ${canvas.height}\nZeichenaufrufe ${draws}   Tisch ${visCount} von ${pile.length} sichtbar\nTexturen ${texCount}   ca. ${(texBytes / 1048576).toFixed(0)} MB`;
+      $('perf').textContent = tx('perf', { fps: fps.toFixed(0), w: canvas.width, h: canvas.height, draws, vis: visCount, pile: pile.length, tex: texCount, mb: (texBytes / 1048576).toFixed(0) });
     }
     if (CFG.AUTO_QUALITAET && cur && !document.hidden) {   // Auflösung senken, wenn es dauerhaft ruckelt
       qualN = fps < 45 ? qualN + 1 : 0;
@@ -2014,21 +2252,21 @@ $('inDateien').addEventListener('change', e => boot([...e.target.files]));
 let booted = false;
 /* Demo: die Bilder aus config.yaml laden und wie eigene Fotos starten */
 async function ladeDemo() {
-  $('wahl').hidden = $('kurz').hidden = true; $('meldungText').textContent = 'Demo wird geladen';
+  $('wahl').hidden = $('kurz').hidden = true; setT($('meldungText'), 'demo.loading'); setT($('meldungSub'), null); $('meldungSub').textContent = '';
   try {
     let n = 0; const total = DEMO.bilder.length;
     const files = await Promise.all(DEMO.bilder.map(async (url, i) => {
       const res = await fetch(url);
       if (!res.ok) throw new Error(url + ': HTTP ' + res.status);
       const blob = await res.blob();
-      $('meldungSub').textContent = `${++n} von ${total} Bildern geladen`;
+      $('meldungSub').textContent = tx('demo.progress', { n: ++n, total });
       return new File([blob], `demo-${String(i + 1).padStart(2, '0')}.${blob.type === 'image/png' ? 'png' : 'jpg'}`, { type: blob.type || 'image/jpeg' });
     }));
     boot(files);
   } catch (e) {
     console.error(e);
-    $('meldungText').textContent = 'Die Demo konnte nicht geladen werden';
-    $('meldungSub').textContent = 'Bitte die Internetverbindung prüfen und es noch einmal versuchen.';
+    setT($('meldungText'), 'demo.fail');
+    setT($('meldungSub'), 'demo.failSub');
     $('wahl').hidden = $('kurz').hidden = false;
   }
 }
@@ -2059,17 +2297,17 @@ async function boot(files) {
   if (booted) return;
   items = toItems(files);
   if (!items.length) {
-    $('meldungText').textContent = 'Keine JPG- oder PNG-Fotos gefunden';
-    $('meldungSub').textContent = 'Wähle einen anderen Ordner oder ziehe ihn auf diese Seite.';
+    setT($('meldungText'), 'boot.none');
+    setT($('meldungSub'), 'boot.noneSub');
     return;
   }
   booted = true;
-  $('wahl').hidden = $('kurz').hidden = true; $('balken').hidden = false; $('meldungText').textContent = 'Der Tisch wird vorbereitet';
+  $('wahl').hidden = $('kurz').hidden = true; $('balken').hidden = false; setT($('meldungText'), 'boot.prep'); setT($('meldungSub'), null);
   const start = shuffle(items.slice()).slice(0, Math.min(CFG.START_ANZAHL, items.length));
   const bar = document.querySelector('#balken i');
   await seedTable(start, (done, total) => {
     bar.style.width = (done / total * 100) + '%';
-    $('meldungSub').textContent = `${done} von ${total} Startfotos, insgesamt ${items.length} Fotos in der Show`;
+    $('meldungSub').textContent = tx('boot.progress', { done, total, items: items.length });
   });
   shuffle(pile);
   pileDirty = true;
@@ -2081,12 +2319,16 @@ async function boot(files) {
   $('meldung').classList.add('weg');
   try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {}
   await sleep(700);
-  flash(touchGeraet ? 'Lange drücken öffnet die Hilfe' : 'Taste H öffnet die Hilfe', 6000);
+  flash(tx(touchGeraet ? 'boot.hintTouch' : 'boot.hintKey'), 6000);
   next();
 }
 
 setupSize();
 requestAnimationFrame(frame);
+langHooks.push(() => {
+  if ($('hilfe').classList.contains('offen')) { hilfeStand(); baueSetup(); syncEnde(); }
+  videoInfo();
+});
 }
 ladeKonfig().then(starteDiashow);
 </script>
