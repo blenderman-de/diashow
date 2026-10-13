@@ -71,6 +71,12 @@
   #hilfe .tabs button.aktiv { opacity: 1; background: rgba(236, 229, 211, .1); }
   #hilfe .pane { display: none; max-height: 60vh; overflow: auto; padding-right: 6px; }
   #hilfe .pane.aktiv { display: block; }
+  .sprache { display: inline-flex; gap: 2px; font: 600 12px "Segoe UI", system-ui, sans-serif; letter-spacing: .08em; }
+  .sprache button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 4px 9px; border-radius: 6px; cursor: pointer; opacity: .55; }
+  .sprache button:hover { opacity: .9; }
+  .sprache button.aktiv { opacity: 1; background: rgba(236, 229, 211, .14); }
+  #meldung .sprache { position: absolute; top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); }
+  #hilfe .kopf { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
   #hilfe h2 { margin: 0 0 16px; font: 400 clamp(24px, 3.4vmin, 34px)/1.2 var(--schrift); }
   #hilfe h3 { margin: 20px 0 10px; font: 600 13px "Segoe UI", system-ui, sans-serif; letter-spacing: .04em; opacity: .55; }
   #hilfe h3:first-child { margin-top: 0; }
@@ -170,7 +176,7 @@
 </div>
 
 <div id="hilfe"><div class="karte">
-  <h2 data-i18n="help.title">Help</h2>
+  <div class="kopf"><h2 data-i18n="help.title">Help</h2><span class="sprache"><button type="button" data-sprache="en">EN</button><button type="button" data-sprache="de">DE</button></span></div>
   <div class="tabs">
     <button type="button" data-tab="tasten" data-i18n="tab.keys" class="aktiv">Keys</button>
     <button type="button" data-tab="ende" data-i18n="tab.end">Finale</button>
@@ -281,6 +287,7 @@
 </div></div>
 
 <div id="meldung">
+  <span class="sprache"><button type="button" data-sprache="en">EN</button><button type="button" data-sprache="de">DE</button></span>
   <p id="meldungText" data-i18n="start.title">Your photos as a slideshow</p>
   <div id="balken" hidden><i></i></div>
   <p id="meldungSub" data-i18n="start.sub">Choose a folder of JPG or PNG photos or drop it on this page. Everything stays on your computer. Your browser may say "upload", but nothing is sent.</p>
@@ -653,6 +660,7 @@ function applyI18n() {
   document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = tx(el.dataset.i18nHtml); });
   document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = tx(el.dataset.i18nPh); });
   document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = tx(el.dataset.i18nTitle); });
+  document.querySelectorAll('[data-sprache]').forEach(b => { b.classList.toggle('aktiv', b.dataset.sprache === lang); b.setAttribute('aria-pressed', b.dataset.sprache === lang); });
   langHooks.forEach(f => f());
 }
 function setLang(code) { if (SPRACHEN.includes(code) && code !== lang) { lang = code; applyI18n(); } }
@@ -661,6 +669,7 @@ function setLang(code) { if (SPRACHEN.includes(code) && code !== lang) { lang = 
 function starteDiashow() {
 'use strict';
 document.querySelectorAll('[data-modus]').forEach(el => { el.hidden = el.dataset.modus !== MODUS; });
+{ const r0 = parseHash(); lang = r0.lang || (SPRACHEN.includes(CFG.SPRACHE) ? CFG.SPRACHE : 'en'); }   // CFG.SPRACHE kann erst jetzt aus der config.yaml stammen
 applyI18n();
 
 /* ---------- Helfer ---------- */
@@ -2368,6 +2377,7 @@ function applyRoute() {
 }
 addEventListener('hashchange', applyRoute);
 applyRoute();
+document.querySelectorAll('[data-sprache]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); setLang(b.dataset.sprache); b.blur(); }));
 langHooks.push(() => {
   routeSync();
   if ($('hilfe').classList.contains('offen')) { hilfeStand(); baueSetup(); syncEnde(); }

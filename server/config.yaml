@@ -4,6 +4,7 @@
 # Überschreibt die Werte des Blocks CFG (gleiche Namen wie in der Hilfe, Reiter "Anpassen").
 # Nicht genannte Werte behalten ihren Standard. Unbekannte Namen meldet die Browser-Konsole.
 einstellungen:
+  # SPRACHE: "en"           # Startsprache ohne #/en oder #/de in der Adresse: "en" oder "de"
   # INTERVAL: 5000          # Millisekunden pro Foto
   # ENDE: "endbild"         # "loop", "stop" oder "endbild"
   # FINALE:
