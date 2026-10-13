@@ -19,7 +19,16 @@
   }
   body.ohne-maus { cursor: none; }
   [hidden] { display: none !important; }
-  #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  body { -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  #herz {
+    position: fixed; z-index: 4; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right));
+    width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; font-size: 26px; line-height: 1;
+    background: rgba(22, 29, 27, .7); box-shadow: 0 4px 16px rgba(0, 0, 0, .5);
+    opacity: 0; pointer-events: none; transition: opacity .4s ease;
+  }
+  #herz.sichtbar { opacity: 1; pointer-events: auto; }
+  body.export #herz { display: none; }
 
   #titel {
     position: fixed; left: 0; right: 0; text-align: center; pointer-events: none;
@@ -159,6 +168,7 @@
 <div id="finale"></div>
 <div id="zaehler"></div>
 <div id="hinweis"></div>
+<button type="button" id="herz" aria-label="Hilfe öffnen">❤️</button>
 <div id="perf" hidden></div>
 <div id="vpill" hidden>
   <div class="zeile"><span id="vText"></span><span class="tasten"><button type="button" class="knopf zweit klein" id="vAbbruch" title="Esc bricht ebenfalls ab">Abbrechen</button><button type="button" class="knopf klein" id="vSpeichern" hidden>Speichern</button><button type="button" class="knopf zweit klein" id="vOk" hidden>Schließen</button></span></div>
@@ -187,6 +197,13 @@
       <dt><kbd>P</kbd></dt><dd>Leistungsanzeige ein oder aus (für die Fehlersuche)</dd>
       <dt><kbd>H</kbd></dt><dd>Diese Hilfe ein oder aus. Tasten für die Effekte stehen im Reiter „Anpassen“.</dd>
       <dt><kbd>Tab</kbd></dt><dd>Zwischen den Reitern wechseln</dd>
+    </dl>
+    <h3>TOUCH</h3>
+    <dl>
+      <dt>Tippen links oder rechts</dt><dd>Voriges und nächstes Foto</dd>
+      <dt>Tippen in der Mitte</dt><dd>Pause und Weiter. Doppeltippen schaltet Vollbild ein oder aus.</dd>
+      <dt>Wischen</dt><dd>Nach links oder rechts: nächstes und voriges Foto</dd>
+      <dt>Lange drücken</dt><dd>Diese Hilfe öffnen. Nach einer Berührung erscheint kurz auch ein Herz ❤️, das die Hilfe öffnet.</dd>
     </dl>
     <p class="stand" id="hilfeStand"></p>
   </div>
@@ -263,7 +280,7 @@
     </dl>
     <p class="text">Mediabunny wird unverändert verwendet. Der Quelltext von Mediabunny und der Lizenztext sind unter mediabunny.dev und mozilla.org/MPL/2.0 frei verfügbar. Die MPL-2.0 gilt nur für Mediabunny selbst, nicht für den übrigen Code dieser Diashow.</p>
   </div>
-  <p class="zu">Die Show läuft hinter diesem Fenster weiter. Mit <kbd>H</kbd> schließt du die Hilfe.</p>
+  <p class="zu">Die Show läuft hinter diesem Fenster weiter. Zum Schließen neben das Fenster tippen oder <kbd>H</kbd> drücken.</p>
 </div></div>
 
 <div id="meldung">
@@ -1579,6 +1596,48 @@ let mt; addEventListener('mousemove', () => {
   mt = setTimeout(() => document.body.classList.add('ohne-maus'), 2500);
 });
 
+/* Touch: Tippen links/rechts blättert, Mitte pausiert (doppelt: Vollbild), Wischen blättert,
+   langes Drücken öffnet die Hilfe. Das Herz erscheint nach einer Berührung kurz als Weg zur Hilfe.
+   Beim Videoexport und vor dem Laden der Fotos ist die Touch-Eingabe aus. */
+const TOUCH = { lang: 600, wisch: 50, tipp: 12, doppel: 300 };
+const touchAn = () => booted && !video.on;
+let tp = null, tippMitte = null, letzterTipp = 0, herzTimer;
+function herzZeigen() {
+  if (!touchAn() || $('hilfe').classList.contains('offen')) return;
+  $('herz').classList.add('sichtbar'); clearTimeout(herzTimer);
+  herzTimer = setTimeout(() => $('herz').classList.remove('sichtbar'), 3000);
+}
+function tippen(x) {
+  const w = innerWidth;
+  if (x < w / 3) { prev(); return; }
+  if (x > w * 2 / 3) { next(true); return; }
+  const jetzt = performance.now();
+  if (tippMitte && jetzt - letzterTipp < TOUCH.doppel) { clearTimeout(tippMitte); tippMitte = null; toggleFullscreen(); return; }
+  letzterTipp = jetzt;
+  tippMitte = setTimeout(() => { tippMitte = null; if (!finaleOn) setPlaying(!playing); }, TOUCH.doppel);
+}
+addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' || !touchAn() || e.target.closest('#hilfe, #vpill, #meldung, #herz')) return;
+  tp = { x: e.clientX, y: e.clientY, t: performance.now(), lang: false };
+  tp.timer = setTimeout(() => { if (tp) { tp.lang = true; navigator.vibrate?.(15); toggleHilfe(true); } }, TOUCH.lang);
+});
+addEventListener('pointermove', e => {
+  if (tp && Math.hypot(e.clientX - tp.x, e.clientY - tp.y) > TOUCH.tipp) clearTimeout(tp.timer);
+});
+addEventListener('pointerup', e => {
+  if (!tp) return;
+  const t = tp; tp = null; clearTimeout(t.timer);
+  if (t.lang || !touchAn()) return;
+  const dx = e.clientX - t.x, dy = e.clientY - t.y;
+  herzZeigen();
+  if (Math.abs(dx) > TOUCH.wisch && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) next(true); else prev(); }
+  else if (Math.hypot(dx, dy) <= TOUCH.tipp && performance.now() - t.t < TOUCH.lang) tippen(e.clientX);
+});
+addEventListener('pointercancel', () => { if (tp) { clearTimeout(tp.timer); tp = null; } });
+addEventListener('contextmenu', e => { if (!(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault(); });
+$('herz').addEventListener('click', e => { e.stopPropagation(); $('herz').classList.remove('sichtbar'); toggleHilfe(true); });
+const touchGeraet = matchMedia('(pointer: coarse)').matches;
+
 /* ====================================================================
    Video: die Show wird Bild für Bild berechnet und mit Mediabunny kodiert.
    Die Bibliothek wird erst beim Klick auf "Video erstellen" geladen.
@@ -1957,7 +2016,7 @@ async function boot(files) {
   $('meldung').classList.add('weg');
   try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {}
   await sleep(700);
-  flash('Taste H öffnet die Hilfe', 6000);
+  flash(touchGeraet ? 'Lange drücken öffnet die Hilfe' : 'Taste H öffnet die Hilfe', 6000);
   next();
 }
 
