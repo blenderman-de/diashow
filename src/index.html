@@ -388,6 +388,22 @@ async function ladeKonfig() {
    ==================================================================== */
 const SPRACHEN = ['en', 'de'];
 let lang = SPRACHEN.includes(CFG.SPRACHE) ? CFG.SPRACHE : 'en';
+
+/* Hash-Routing: #/<sprache>, #/<sprache>/help[/<reiter>], #/<sprache>/demo (nur Server-Variante). Reiternamen wie in der Adresse. */
+const ROUTE_TABS = { keys: 'tasten', end: 'ende', video: 'video', tune: 'setup', about: 'about' };
+function parseHash(h = location.hash) {
+  const s = h.replace(/^#\/?/, '').split('/').filter(Boolean);
+  const r = { lang: null, help: false, tab: 'tasten', demo: false };
+  if (SPRACHEN.includes(s[0])) r.lang = s.shift();
+  if (s[0] === 'help') { r.help = true; r.tab = ROUTE_TABS[s[1]] || 'tasten'; }
+  else if (s[0] === 'demo') r.demo = true;
+  return r;
+}
+function buildHash(code, helpOffen, tab) {
+  const name = Object.keys(ROUTE_TABS).find(k => ROUTE_TABS[k] === tab) || 'keys';
+  return '#/' + code + (helpOffen ? '/help/' + name : '');
+}
+{ const r0 = parseHash(); if (r0.lang) lang = r0.lang; }
 const TEXTE = {
   'title': ['Slideshow', 'Diashow'],
 
@@ -1772,10 +1788,12 @@ function baueSetup() {
 }
 const TABS = ['tasten', 'ende', 'video', 'setup', 'about'];
 const PANES = { tasten: 'paneTasten', ende: 'paneEnde', video: 'paneVideo', setup: 'paneSetup', about: 'paneAbout' };
+let routing = false;   // true, solange ein Hash angewendet wird: dann schreibt die Show ihn nicht zurück
 function setTab(name) {
   document.querySelectorAll('#hilfe .tabs button').forEach(b => b.classList.toggle('aktiv', b.dataset.tab === name));
   for (const t of TABS) $(PANES[t]).classList.toggle('aktiv', name === t);
   if (name === 'video') videoSync();
+  routeSync();
 }
 function nextTab() {
   const cur = TABS.find(t => $(PANES[t]).classList.contains('aktiv'));
@@ -1811,6 +1829,7 @@ function toggleHilfe(an) {
   const h = $('hilfe'); const auf = an === undefined ? !h.classList.contains('offen') : an;
   if (auf) { hilfeStand(); baueSetup(); syncEnde(); videoSync(); }
   h.classList.toggle('offen', auf);
+  routeSync();
 }
 $('hilfe').addEventListener('click', () => toggleHilfe(false));
 
@@ -2251,7 +2270,10 @@ $('inOrdner').addEventListener('change', e => boot([...e.target.files]));
 $('inDateien').addEventListener('change', e => boot([...e.target.files]));
 let booted = false;
 /* Demo: die Bilder aus config.yaml laden und wie eigene Fotos starten */
+let demoLaeuft = false;
 async function ladeDemo() {
+  if (demoLaeuft || booted) return;
+  demoLaeuft = true;
   $('wahl').hidden = $('kurz').hidden = true; setT($('meldungText'), 'demo.loading'); setT($('meldungSub'), null); $('meldungSub').textContent = '';
   try {
     let n = 0; const total = DEMO.bilder.length;
@@ -2267,7 +2289,7 @@ async function ladeDemo() {
     console.error(e);
     setT($('meldungText'), 'demo.fail');
     setT($('meldungSub'), 'demo.failSub');
-    $('wahl').hidden = $('kurz').hidden = false;
+    $('wahl').hidden = $('kurz').hidden = false; demoLaeuft = false;
   }
 }
 if (DEMO.bilder.length) $('btnDemo').hidden = false;
@@ -2320,12 +2342,34 @@ async function boot(files) {
   try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {}
   await sleep(700);
   flash(tx(touchGeraet ? 'boot.hintTouch' : 'boot.hintKey'), 6000);
+  applyRoute();
   next();
 }
 
 setupSize();
 requestAnimationFrame(frame);
+/* Hash-Routing: Zustand der Show <-> Adresse */
+function aktiverTab() { return TABS.find(x => $(PANES[x]).classList.contains('aktiv')); }
+function routeSync() {
+  if (routing) return;
+  const h = buildHash(lang, $('hilfe').classList.contains('offen'), aktiverTab());
+  if (location.hash !== h) location.hash = h;
+}
+function applyRoute() {
+  const r = parseHash(); routing = true;
+  try {
+    if (r.lang) setLang(r.lang);
+    if (booted && !video.on) {   // vor dem Laden liegt die Startseite über der Hilfe, beim Export gilt nur Abbrechen
+      if (r.help) { setTab(r.tab); if (!$('hilfe').classList.contains('offen')) toggleHilfe(true); }
+      else if ($('hilfe').classList.contains('offen')) toggleHilfe(false);
+    }
+  } finally { routing = false; }
+  if (r.demo && !booted && DEMO.bilder.length) ladeDemo();
+}
+addEventListener('hashchange', applyRoute);
+applyRoute();
 langHooks.push(() => {
+  routeSync();
   if ($('hilfe').classList.contains('offen')) { hilfeStand(); baueSetup(); syncEnde(); }
   videoInfo();
 });
