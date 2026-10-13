@@ -203,7 +203,7 @@
       <label for="endForm">Form</label>
       <select id="endForm"><option value="text">Text</option><option value="herz">Herz</option><option value="kreis">Kreis</option></select>
       <label for="endMotiv">Motiv aus Fotos</label>
-      <textarea id="endMotiv" rows="2" placeholder="80" spellcheck="false"></textarea>
+      <textarea id="endMotiv" rows="2" placeholder="Danke" spellcheck="false"></textarea>
       <label for="endText">Schriftzug unten</label>
       <input type="text" id="endText" placeholder="leer lassen für keinen Schriftzug" spellcheck="false">
     </div>
@@ -310,8 +310,8 @@ const CFG = {
   ENDE: "loop",               // Nach dem letzten Foto: "loop" (von vorn), "stop" (stehen bleiben) oder "endbild"
   FINALE: {                   // Das Endbild: die Fotos fliegen aus dem Haufen zu einem Motiv zusammen
     FORM: "text",             // Was die Fotos am Ende bilden: "text", "herz" oder "kreis"
-    MOTIV: "80",              // Bei FORM "text": der Text aus Fotos, mehrzeilig mit \n, z. B. "Oma\n80"
-    TEXT: "Alles Gute zum 80. Geburtstag"   // Schriftzug unten, "" = kein Schriftzug
+    MOTIV: "Danke",           // Bei FORM "text": der Text aus Fotos, mehrzeilig mit \n, z. B. "Vielen\nDank"
+    TEXT: "",                 // Schriftzug unten, "" = kein Schriftzug
   }
 };
 </script>
@@ -1352,7 +1352,7 @@ function buildFinale() {
   } else if (form === 'kreis') {
     o.beginPath(); o.arc(W / 2, cy0, Math.min(H * .33, W * .3), 0, Math.PI * 2); o.fill();
   } else {
-    const zeilen = String(CFG.FINALE.MOTIV || '80').split('\n');
+    const zeilen = String(CFG.FINALE.MOTIV || 'Danke').split('\n');
     const face = px => `900 ${px}px "Arial Black","Segoe UI Black",Impact,sans-serif`;
     o.font = face(100);
     const breit = Math.max(...zeilen.map(z => o.measureText(z).width));
