@@ -172,6 +172,7 @@
     <button type="button" data-tab="ende">Endbild</button>
     <button type="button" data-tab="video">Video</button>
     <button type="button" data-tab="setup">Einrichtung</button>
+    <button type="button" data-tab="about">About</button>
   </div>
 
   <div class="pane aktiv" id="paneTasten">
@@ -257,6 +258,15 @@
     <h3>EINSTELLUNGEN</h3>
     <p class="text">Ganz oben in <code>diashow_webgl.html</code> steht der Block <code>CFG</code>. Datei mit dem Editor öffnen, Wert ändern, speichern und mit <kbd>F5</kbd> neu laden. Änderungen per Taste gelten nur bis zum Neuladen.</p>
     <dl id="cfgListe" style="margin-top:12px"></dl>
+  </div>
+
+  <div class="pane" id="paneAbout">
+    <h3>ENTHALTENE SOFTWARE</h3>
+    <dl>
+      <dt>Mediabunny</dt><dd>Kodiert die Show zu einem Video. Copyright © 2026-present, Vanilagy und Mitwirkende. Lizenz: Mozilla Public License 2.0 (MPL-2.0). Projekt: mediabunny.dev</dd>
+    </dl>
+    <p class="text">Mediabunny wird unverändert verwendet. Der Quelltext von Mediabunny und der Lizenztext sind unter mediabunny.dev und mozilla.org/MPL/2.0 frei verfügbar. Die MPL-2.0 gilt nur für Mediabunny selbst, nicht für den übrigen Code dieser Diashow.</p>
+    <p class="text">Alle Fotos werden ausschließlich lokal im Browser verarbeitet. Es werden keine Daten gesendet.</p>
   </div>
   <p class="zu">Die Show läuft im Hintergrund weiter.</p>
 </div></div>
@@ -1463,16 +1473,13 @@ function baueSetup() {
     dl.append(dt, dd);
   }
 }
+const TABS = ['tasten', 'ende', 'video', 'setup', 'about'];
+const PANES = { tasten: 'paneTasten', ende: 'paneEnde', video: 'paneVideo', setup: 'paneSetup', about: 'paneAbout' };
 function setTab(name) {
   document.querySelectorAll('#hilfe .tabs button').forEach(b => b.classList.toggle('aktiv', b.dataset.tab === name));
-  $('paneTasten').classList.toggle('aktiv', name === 'tasten');
-  $('paneEnde').classList.toggle('aktiv', name === 'ende');
-  $('paneVideo').classList.toggle('aktiv', name === 'video');
-  $('paneSetup').classList.toggle('aktiv', name === 'setup');
+  for (const t of TABS) $(PANES[t]).classList.toggle('aktiv', name === t);
   if (name === 'video') videoSync();
 }
-const TABS = ['tasten', 'ende', 'video', 'setup'];
-const PANES = { tasten: 'paneTasten', ende: 'paneEnde', video: 'paneVideo', setup: 'paneSetup' };
 function nextTab() {
   const cur = TABS.find(t => $(PANES[t]).classList.contains('aktiv'));
   setTab(TABS[(TABS.indexOf(cur) + 1) % TABS.length]);
