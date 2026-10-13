@@ -1,0 +1,28 @@
+# Konfiguration für den Server-Betrieb. Liegt diese Datei neben index.html, wird sie beim Start gelesen.
+# Fehlt sie, läuft die Diashow mit den Standardwerten. In Diashow.html (offline) wird sie nie gelesen.
+
+# Überschreibt die Werte des Blocks CFG (gleiche Namen wie in der Hilfe, Reiter "Anpassen").
+# Nicht genannte Werte behalten ihren Standard. Unbekannte Namen meldet die Browser-Konsole.
+einstellungen:
+  # INTERVAL: 5000          # Millisekunden pro Foto
+  # ENDE: "endbild"         # "loop", "stop" oder "endbild"
+  # FINALE:
+  #   FORM: "herz"          # "text", "herz" oder "kreis"
+  #   TEXT: "Danke fürs Anschauen"
+
+# Fotos für den Knopf "Demo ansehen" auf der Startseite. Ohne Einträge erscheint der Knopf nicht.
+# Erlaubt sind Pfade relativ zu dieser Datei (z. B. demo/01.jpg) und vollständige URLs.
+# Fremde Server müssen Zugriffe von dieser Seite erlauben (CORS).
+demo:
+  bilder:
+    # Platzhalter von picsum.photos, später durch lokale Bilder in demo/ ersetzen
+    - https://fastly.picsum.photos/id/4/5000/3333.jpg?hmac=ghf06FdmgiD0-G4c9DdNM8RnBIN7BO0-ZGEw47khHP4
+    - https://fastly.picsum.photos/id/20/3670/2462.jpg?hmac=CmQ0ln-k5ZqkdtLvVO23LjVAEabZQx2wOaT4pyeG10I
+    - https://fastly.picsum.photos/id/15/2500/1667.jpg?hmac=Lv03D1Y3AsZ9L2tMMC1KQZekBVaQSDc1waqJ54IHvo4
+    - https://fastly.picsum.photos/id/27/3264/1836.jpg?hmac=p3BVIgKKQpHhfGRRCbsi2MCAzw8mWBCayBsKxxtWO8g
+    - https://fastly.picsum.photos/id/29/4000/2670.jpg?hmac=rCbRAl24FzrSzwlR5tL-Aqzyu5tX_PA95VJtnUXegGU
+    - https://fastly.picsum.photos/id/30/1280/901.jpg?hmac=A_hpFyEavMBB7Dsmmp53kPXKmatwM05MUDatlWSgATE
+    - https://fastly.picsum.photos/id/54/3264/2176.jpg?hmac=blh020fMeJ5Ru0p-fmXUaOAeYnxpOPHnhJojpzPLN3g
+    - https://fastly.picsum.photos/id/59/2464/1632.jpg?hmac=uTfe6jCzLvCzANvJgtpo-a0fKhO8BvjpwLNYX3lqx_Q
+    - https://fastly.picsum.photos/id/57/2448/3264.jpg?hmac=ewraXYesC6HuSEAJsg3Q80bXd1GyJTxekI05Xt9YjfQ
+    - https://fastly.picsum.photos/id/42/3456/2304.jpg?hmac=dhQvd1Qp19zg26MEwYMnfz34eLnGv8meGk_lFNAJR3g

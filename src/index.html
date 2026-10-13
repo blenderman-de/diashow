@@ -221,7 +221,7 @@
     <p class="text">Das Motiv gilt nur bei der Form „Text“. Kurze, dicke Motive wie eine Zahl oder ein Name wirken am besten, mehrere Zeilen sind möglich.</p>
     <button type="button" class="knopf" id="endVorschau" style="margin-top:10px">Endbild jetzt ansehen</button>
     <h3>DAUERHAFT SPEICHERN</h3>
-    <p class="text">Änderungen hier gelten nur bis zum Neuladen. Um sie zu behalten, trage diese Zeilen im Block <code>CFG</code> am Anfang der HTML-Datei ein:</p>
+    <p class="text"><span data-modus="offline">Änderungen hier gelten nur bis zum Neuladen. Um sie zu behalten, trage diese Zeilen im Block <code>CFG</code> am Anfang der HTML-Datei ein:</span><span data-modus="server">Änderungen hier gelten nur bis zum Neuladen. Um sie zu behalten, trage diese Zeilen in die Datei <code>config.yaml</code> auf dem Server ein:</span></p>
     <pre id="endCode"></pre>
   </div>
 
@@ -262,7 +262,7 @@
     <dl id="effektListe"></dl>
     <p class="text">Andere Fotos zeigen: Mit <kbd>F5</kbd> lädt die Seite neu, danach wählst du einen neuen Ordner.</p>
     <h3>FEINEINSTELLUNG</h3>
-    <p class="text">Alle Werte stehen im Block <code>CFG</code> am Anfang dieser HTML-Datei. Zum dauerhaften Ändern die Datei in einem Texteditor öffnen, den Wert ändern, speichern und mit <kbd>F5</kbd> neu laden. Was du per Taste änderst, gilt nur bis zum Neuladen.</p>
+    <p class="text"><span data-modus="offline">Alle Werte stehen im Block <code>CFG</code> am Anfang dieser HTML-Datei. Zum dauerhaften Ändern die Datei in einem Texteditor öffnen, den Wert ändern, speichern und mit <kbd>F5</kbd> neu laden. Was du per Taste änderst, gilt nur bis zum Neuladen.</span><span data-modus="server">Dauerhafte Werte stehen unter <code>einstellungen</code> in der Datei <code>config.yaml</code> auf dem Server, mit den Namen aus dieser Liste. Was du per Taste änderst, gilt nur bis zum Neuladen.</span></p>
     <dl id="cfgListe" style="margin-top:12px"></dl>
   </div>
 
@@ -271,6 +271,9 @@
     <h3>ENTHALTENE SOFTWARE</h3>
     <dl>
       <dt>Mediabunny</dt><dd>Kodiert die Show zu einem Video. Copyright © 2026-present, Vanilagy und Mitwirkende. Lizenz: Mozilla Public License 2.0 (MPL-2.0). Projekt: mediabunny.dev</dd>
+    </dl>
+    <dl data-modus="server">
+      <dt>js-yaml</dt><dd>Liest die Konfigurationsdatei. Copyright © Vitaly Puzrin und Mitwirkende. Lizenz: MIT. Projekt: github.com/nodeca/js-yaml</dd>
     </dl>
     <p class="text">Mediabunny wird unverändert verwendet. Der Quelltext von Mediabunny und der Lizenztext sind unter mediabunny.dev und mozilla.org/MPL/2.0 frei verfügbar. Die MPL-2.0 gilt nur für Mediabunny selbst, nicht für den übrigen Code dieser Diashow.</p>
   </div>
@@ -284,6 +287,7 @@
   <div id="wahl">
     <button type="button" class="knopf" id="btnOrdner">Fotoordner wählen</button>
     <button type="button" class="knopf zweit" id="btnDateien">Einzelne Fotos wählen</button>
+    <button type="button" class="knopf zweit" id="btnDemo" hidden>Demo ansehen</button>
   </div>
   <div id="kurz">
     <div><h4>Tastatur</h4>
@@ -339,8 +343,45 @@ const CFG = {
 };
 </script>
 <script>
-(() => {
+/* ====================================================================
+   Konfigurationsdatei (nur Server-Variante)
+   Liest config.yaml neben dieser Seite: "einstellungen" überschreibt CFG, "demo.bilder" listet
+   Fotos (URLs oder Pfade) für den Knopf "Demo ansehen". Fehlt die Datei, läuft alles wie vorher.
+   Das Build setzt MODUS für Diashow.html auf 'offline', dort wird nichts geladen.
+   ==================================================================== */
+const MODUS = 'server';
+const YAML_URL = 'https://cdn.jsdelivr.net/npm/js-yaml@5.4.3/dist/browser/js-yaml.esm.min.mjs';
+const DEMO = { bilder: [] };
+const istObjekt = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+function mischeConfig(ziel, quelle, pfad) {
+  for (const [k, v] of Object.entries(quelle)) {
+    if (!(k in ziel)) { console.warn('config.yaml: unbekannter Schlüssel ' + pfad + k); continue; }
+    if (istObjekt(ziel[k])) { if (istObjekt(v)) mischeConfig(ziel[k], v, pfad + k + '.'); else console.warn('config.yaml: ' + pfad + k + ' muss ein Block sein'); }
+    else if (typeof v === typeof ziel[k]) ziel[k] = v;
+    else console.warn('config.yaml: ' + pfad + k + ' hat den falschen Typ (erwartet ' + typeof ziel[k] + ')');
+  }
+}
+async function ladeKonfig() {
+  if (MODUS !== 'server') return;
+  try {
+    const lade = (async () => {
+      const res = await fetch('./config.yaml', { cache: 'no-cache' });
+      if (!res.ok || /html/i.test(res.headers.get('content-type') || '')) return;   // keine Datei, oder der Server liefert die Seite selbst
+      const text = await res.text();
+      const cfg = (await import(YAML_URL)).load(text);
+      if (!istObjekt(cfg)) { console.warn('config.yaml: erwartet einen Block mit "einstellungen" und "demo"'); return; }
+      if (istObjekt(cfg.einstellungen)) mischeConfig(CFG, cfg.einstellungen, '');
+      const bilder = istObjekt(cfg.demo) && Array.isArray(cfg.demo.bilder) ? cfg.demo.bilder : [];
+      DEMO.bilder = bilder.filter(b => typeof b === 'string' && b.trim()).map(b => new URL(b.trim(), location.href).href);
+    })();
+    await Promise.race([lade, new Promise((_, nein) => setTimeout(() => nein(new Error('Zeitüberschreitung')), 5000))]);
+  } catch (e) { console.warn('config.yaml konnte nicht gelesen werden:', e); }
+}
+</script>
+<script>
+function starteDiashow() {
 'use strict';
+document.querySelectorAll('[data-modus]').forEach(el => { el.hidden = el.dataset.modus !== MODUS; });
 
 /* ---------- Helfer ---------- */
 const $ = id => document.getElementById(id);
@@ -1505,7 +1546,10 @@ function nextTab() {
 /* Reiter Endbild: Eingaben wirken sofort, gelten aber nur bis zum Neuladen */
 const ENDE_TEXT = { loop: 'Loop', stop: 'Stop', endbild: 'Endbild' };
 function endCode() {
-  $('endCode').textContent = `ENDE: ${JSON.stringify(CFG.ENDE)},\nFINALE: {\n  FORM: ${JSON.stringify(CFG.FINALE.FORM)},\n  MOTIV: ${JSON.stringify(CFG.FINALE.MOTIV)},\n  TEXT: ${JSON.stringify(CFG.FINALE.TEXT)}\n}`;
+  const F = CFG.FINALE, j = JSON.stringify;
+  $('endCode').textContent = MODUS === 'server'
+    ? `einstellungen:\n  ENDE: ${j(CFG.ENDE)}\n  FINALE:\n    FORM: ${j(F.FORM)}\n    MOTIV: ${j(F.MOTIV)}\n    TEXT: ${j(F.TEXT)}`
+    : `ENDE: ${j(CFG.ENDE)},\nFINALE: {\n  FORM: ${j(F.FORM)},\n  MOTIV: ${j(F.MOTIV)},\n  TEXT: ${j(F.TEXT)}\n}`;
 }
 function syncEnde() {
   document.querySelectorAll('input[name=ende]').forEach(r => { r.checked = r.value === CFG.ENDE; });
@@ -1968,6 +2012,28 @@ $('btnDateien').addEventListener('click', () => $('inDateien').click());
 $('inOrdner').addEventListener('change', e => boot([...e.target.files]));
 $('inDateien').addEventListener('change', e => boot([...e.target.files]));
 let booted = false;
+/* Demo: die Bilder aus config.yaml laden und wie eigene Fotos starten */
+async function ladeDemo() {
+  $('wahl').hidden = $('kurz').hidden = true; $('meldungText').textContent = 'Demo wird geladen';
+  try {
+    let n = 0; const total = DEMO.bilder.length;
+    const files = await Promise.all(DEMO.bilder.map(async (url, i) => {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(url + ': HTTP ' + res.status);
+      const blob = await res.blob();
+      $('meldungSub').textContent = `${++n} von ${total} Bildern geladen`;
+      return new File([blob], `demo-${String(i + 1).padStart(2, '0')}.${blob.type === 'image/png' ? 'png' : 'jpg'}`, { type: blob.type || 'image/jpeg' });
+    }));
+    boot(files);
+  } catch (e) {
+    console.error(e);
+    $('meldungText').textContent = 'Die Demo konnte nicht geladen werden';
+    $('meldungSub').textContent = 'Bitte die Internetverbindung prüfen und es noch einmal versuchen.';
+    $('wahl').hidden = $('kurz').hidden = false;
+  }
+}
+if (DEMO.bilder.length) $('btnDemo').hidden = false;
+$('btnDemo').addEventListener('click', ladeDemo);
 addEventListener('dragover', e => { e.preventDefault(); if (!booted) document.body.classList.add('ziehen'); });
 addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('ziehen'); });
 addEventListener('drop', async e => {
@@ -2021,7 +2087,8 @@ async function boot(files) {
 
 setupSize();
 requestAnimationFrame(frame);
-})();
+}
+ladeKonfig().then(starteDiashow);
 </script>
 </body>
 </html>
