@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fotoabend WebGL</title>
+<style>
+  :root {
+    --grund: #131918;
+    --mitte: #26302c;
+    --papier: #ece5d3;
+    --schrift: "Segoe Script", "Bradley Hand", "Lucida Handwriting", "Segoe Print", "Comic Sans MS", cursive;
+  }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    background: var(--grund); color: var(--papier);
+    font-family: "Segoe UI", system-ui, sans-serif;
+    user-select: none; -webkit-user-select: none;
+  }
+  body.ohne-maus { cursor: none; }
+  [hidden] { display: none !important; }
+  #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+  #titel {
+    position: fixed; left: 0; right: 0; text-align: center; pointer-events: none;
+    font: 400 clamp(20px, 2.8vmin, 38px)/1.25 var(--schrift);
+    color: var(--papier); text-shadow: 0 2px 10px rgba(0, 0, 0, .8);
+    opacity: 0; transition: opacity .25s ease;
+  }
+  #titel.sichtbar { opacity: .95; transition: opacity .7s ease; }
+
+  #finale {
+    position: fixed; left: 0; right: 0; bottom: 6vh; text-align: center; pointer-events: none;
+    padding: 0 6vw; box-sizing: border-box;
+    font: 400 clamp(28px, 5.4vmin, 76px)/1.15 var(--schrift);
+    color: var(--papier); text-shadow: 0 3px 16px rgba(0, 0, 0, .85);
+    opacity: 0; transition: opacity 2s ease;
+  }
+  #finale.sichtbar { opacity: 1; }
+
+  #zaehler {
+    position: fixed; right: 22px; bottom: 16px; font-size: 13px; letter-spacing: .04em;
+    opacity: .38; pointer-events: none; transition: opacity .6s;
+  }
+  #hinweis {
+    position: fixed; left: 0; right: 0; bottom: 16px; text-align: center; font-size: 14px;
+    opacity: 0; transition: opacity .6s; pointer-events: none; text-shadow: 0 1px 6px #000;
+  }
+  #hinweis.sichtbar { opacity: .8; }
+  #perf {
+    position: fixed; left: 16px; bottom: 14px; font: 12px/1.5 Consolas, "Courier New", monospace;
+    opacity: .75; pointer-events: none; text-shadow: 0 1px 4px #000; white-space: pre;
+  }
+
+  #hilfe {
+    position: fixed; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center;
+    background: rgba(5, 8, 7, .55); opacity: 0; pointer-events: none; transition: opacity .35s ease;
+  }
+  #hilfe.offen { opacity: 1; pointer-events: auto; }
+  #hilfe .karte {
+    width: min(680px, 90vw); padding: 26px 34px 22px; border-radius: 14px;
+    background: rgba(22, 29, 27, .94); box-shadow: 0 20px 60px rgba(0, 0, 0, .6);
+    font-size: 16px; line-height: 1.5;
+  }
+  #hilfe .tabs { display: flex; gap: 6px; margin: 0 0 18px; }
+  #hilfe .tabs button {
+    font: 500 14px "Segoe UI", system-ui, sans-serif; color: inherit; cursor: pointer; padding: 5px 15px;
+    background: none; border: 1px solid rgba(236, 229, 211, .25); border-radius: 8px; opacity: .6;
+  }
+  #hilfe .tabs button.aktiv { opacity: 1; background: rgba(236, 229, 211, .1); }
+  #hilfe .pane { display: none; max-height: 60vh; overflow: auto; padding-right: 6px; }
+  #hilfe .pane.aktiv { display: block; }
+  #hilfe h2 { margin: 0 0 16px; font: 400 clamp(24px, 3.4vmin, 34px)/1.2 var(--schrift); }
+  #hilfe h3 { margin: 20px 0 10px; font: 600 13px "Segoe UI", system-ui, sans-serif; letter-spacing: .04em; opacity: .55; }
+  #hilfe h3:first-child { margin-top: 0; }
+  #hilfe p.text { margin: 0 0 4px; font-size: 15px; opacity: .85; }
+  #hilfe dl { display: grid; grid-template-columns: max-content 1fr; gap: 9px 22px; margin: 0; }
+  #hilfe dt { white-space: nowrap; }
+  #hilfe dd { margin: 0; opacity: .85; }
+  #hilfe code { font: 13px Consolas, "Courier New", monospace; padding: 1px 6px; border-radius: 5px; background: rgba(236, 229, 211, .1); }
+  #hilfe .wert { display: block; font-size: 13px; opacity: .6; margin-top: 1px; }
+  #hilfe kbd {
+    display: inline-block; min-width: 1.5em; padding: 1px 8px; text-align: center; font: 600 14px "Segoe UI", system-ui, sans-serif;
+    border: 1px solid rgba(236, 229, 211, .35); border-bottom-width: 2px; border-radius: 6px; background: rgba(236, 229, 211, .08);
+  }
+  #hilfe .optionen { display: grid; gap: 8px; }
+  #hilfe .optionen label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: 15px; line-height: 1.45; }
+  #hilfe .optionen input { margin-top: 5px; accent-color: #ece5d3; }
+  #hilfe .optionen b { margin-right: 6px; }
+  #hilfe .formular { display: grid; grid-template-columns: max-content 1fr; gap: 10px 16px; align-items: start; font-size: 15px; }
+  #hilfe .formular label { padding-top: 6px; }
+  #hilfe select, #hilfe textarea, #hilfe input[type=text] {
+    font: 15px "Segoe UI", system-ui, sans-serif; color: var(--papier); background: rgba(236, 229, 211, .08);
+    border: 1px solid rgba(236, 229, 211, .28); border-radius: 8px; padding: 6px 10px; width: 100%; box-sizing: border-box; user-select: text; -webkit-user-select: text;
+  }
+  #hilfe select { width: auto; min-width: 9em; }
+  #hilfe select option { background: #1b211f; }
+  #hilfe textarea { resize: vertical; }
+  #hilfe textarea:disabled { opacity: .4; }
+  #hilfe pre { margin: 8px 0 0; padding: 10px 14px; border-radius: 8px; background: rgba(236, 229, 211, .07); font: 13px/1.5 Consolas, "Courier New", monospace; white-space: pre-wrap; user-select: text; -webkit-user-select: text; }
+  #hilfe .stand { margin: 20px 0 0; padding-top: 14px; border-top: 1px solid rgba(236, 229, 211, .18); font-size: 14px; opacity: .7; }
+  #hilfe .zu { margin: 8px 0 0; font-size: 13px; opacity: .45; }
+
+  /* Reiter Video */
+  #hilfe .vgitter { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr); gap: 10px 16px; align-items: center; margin-top: 14px; font-size: 15px; }
+  #hilfe .vgitter select { width: 100%; min-width: 0; }
+  #hilfe .vgitter input[type=number] { width: 4.2em; font: 15px "Segoe UI", system-ui, sans-serif; color: var(--papier); background: rgba(236, 229, 211, .08); border: 1px solid rgba(236, 229, 211, .28); border-radius: 8px; padding: 6px 8px; box-sizing: border-box; }
+  #hilfe .vgitter .haken { display: flex; gap: 8px; align-items: center; cursor: pointer; font-size: 14px; }
+  #hilfe .vgitter .haken input { accent-color: #ece5d3; }
+  #hilfe .vmusik { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; font-size: 14px; }
+  #hilfe .vmusik #vMusikName { opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 22em; }
+  #hilfe .vfuss { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(236, 229, 211, .18); }
+  #hilfe .vfuss #vInfo { font-size: 14px; opacity: .8; }
+  #hilfe #vMsg { margin-top: 10px; }
+  #hilfe #vMsg.fehler { color: #f0b9a6; opacity: 1; }
+  .knopf.klein { font-size: 14px; padding: 6px 14px; border-radius: 8px; }
+  .knopf:disabled { opacity: .4; cursor: default; }
+  @media (max-width: 600px) { #hilfe .vgitter { grid-template-columns: max-content minmax(0, 1fr); } #hilfe .vfuss { flex-direction: column; align-items: stretch; } }
+
+  /* Fortschritt beim Erzeugen */
+  #vpill {
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 7; width: min(600px, 92vw); box-sizing: border-box;
+    padding: 10px 14px 12px; border-radius: 12px; background: rgba(22, 29, 27, .94); box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
+    font-size: 14px; line-height: 1.45;
+  }
+  #vpill .zeile { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+  #vpill .tasten { display: flex; gap: 8px; flex: none; }
+  #vpill .balken { height: 3px; margin-top: 9px; background: rgba(236, 229, 211, .15); border-radius: 2px; overflow: hidden; }
+  #vpill .balken i { display: block; height: 100%; width: 0; background: var(--papier); }
+  #vpill.fehler #vText { color: #f0b9a6; }
+  body.export #gl { object-fit: contain; background: #000; }
+  body.export #zaehler, body.export #titel, body.export #finale { display: none; }
+
+  #meldung {
+    position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 18px; background: radial-gradient(ellipse at 50% 45%, var(--mitte), var(--grund) 78%);
+    transition: opacity 1s ease; z-index: 10; text-align: center; padding: 0 8vw;
+  }
+  #meldung.weg { opacity: 0; pointer-events: none; }
+  body.ziehen #meldung { outline: 3px dashed rgba(236, 229, 211, .55); outline-offset: -24px; }
+  #meldung p { margin: 0; font: 400 clamp(20px, 3vmin, 34px)/1.3 var(--schrift); }
+  #meldung #meldungSub { font: 400 15px/1.5 "Segoe UI", system-ui, sans-serif; opacity: .65; letter-spacing: .02em; max-width: 520px; }
+  #balken { width: min(360px, 60vw); height: 3px; background: rgba(236, 229, 211, .15); }
+  #balken i { display: block; height: 100%; width: 0; background: var(--papier); transition: width .2s linear; }
+  #wahl { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .knopf {
+    font: 600 16px "Segoe UI", system-ui, sans-serif; padding: 10px 22px; border: 0; border-radius: 10px;
+    background: var(--papier); color: #1b211f; cursor: pointer;
+  }
+  .knopf:hover { background: #fff; }
+  .knopf.zweit { background: rgba(236, 229, 211, .14); color: var(--papier); }
+  .knopf.zweit:hover { background: rgba(236, 229, 211, .24); }
+</style>
+</head>
+<body>
+
+<canvas id="gl"></canvas>
+<div id="titel"></div>
+<div id="finale"></div>
+<div id="zaehler"></div>
+<div id="hinweis"></div>
+<div id="perf" hidden></div>
+<div id="vpill" hidden>
+  <div class="zeile"><span id="vText"></span><span class="tasten"><button type="button" class="knopf zweit klein" id="vAbbruch" title="Esc bricht ebenfalls ab">Abbrechen</button><button type="button" class="knopf klein" id="vSpeichern" hidden>Speichern</button><button type="button" class="knopf zweit klein" id="vOk" hidden>Schließen</button></span></div>
+  <div class="balken"><i id="vBalken"></i></div>
+</div>
+
+<div id="hilfe"><div class="karte">
+  <h2>Hilfe</h2>
+  <div class="tabs">
+    <button type="button" data-tab="tasten" class="aktiv">Tasten</button>
+    <button type="button" data-tab="ende">Endbild</button>
+    <button type="button" data-tab="video">Video</button>
+    <button type="button" data-tab="setup">Einrichtung</button>
+  </div>
+
+  <div class="pane aktiv" id="paneTasten">
+    <dl>
+      <dt><kbd>Leertaste</kbd></dt><dd>Pause und Weiter</dd>
+      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Voriges und nächstes Foto. Beim schnellen Blättern entfallen Glanz und Wölbung.</dd>
+      <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Tempo ändern: mehr oder weniger Zeit pro Foto</dd>
+      <dt><kbd>M</kbd></dt><dd>Reihenfolge wechseln: zufällig, Dateiname, Datum</dd>
+      <dt><kbd>F</kbd></dt><dd>Vollbild (Doppelklick geht auch)</dd>
+      <dt><kbd>E</kbd></dt><dd>Endbild sofort ansehen (Vorschau)</dd>
+      <dt><kbd>R</kbd></dt><dd>Show neu starten</dd>
+      <dt><kbd>P</kbd></dt><dd>Leistungsanzeige ein oder aus</dd>
+      <dt><kbd>H</kbd></dt><dd>Diese Hilfe ein oder aus. Die Tasten für die optischen Effekte stehen unter „Einrichtung“.</dd>
+      <dt><kbd>Tab</kbd></dt><dd>In der Hilfe zwischen den Reitern wechseln</dd>
+    </dl>
+    <p class="stand" id="hilfeStand"></p>
+  </div>
+
+  <div class="pane" id="paneEnde">
+    <h3>NACH DEM LETZTEN FOTO</h3>
+    <div class="optionen">
+      <label><input type="radio" name="ende" value="loop"><span><b>Loop</b> Die Show beginnt von vorn, bei zufälliger Reihenfolge neu gemischt. Das ist die Vorgabe.</span></label>
+      <label><input type="radio" name="ende" value="stop"><span><b>Stop</b> Das letzte Foto bleibt stehen.</span></label>
+      <label><input type="radio" name="ende" value="endbild"><span><b>Endbild</b> Die Fotos fliegen aus dem Haufen zu einem Motiv zusammen, darunter steht ein Schriftzug.</span></label>
+    </div>
+    <h3>ENDBILD</h3>
+    <div class="formular">
+      <label for="endForm">Form</label>
+      <select id="endForm"><option value="text">Text</option><option value="herz">Herz</option><option value="kreis">Kreis</option></select>
+      <label for="endMotiv">Motiv aus Fotos</label>
+      <textarea id="endMotiv" rows="2" placeholder="80" spellcheck="false"></textarea>
+      <label for="endText">Schriftzug unten</label>
+      <input type="text" id="endText" placeholder="leer lassen für keinen Schriftzug" spellcheck="false">
+    </div>
+    <p class="text">Kurze, dicke Motive wie eine Zahl oder ein Name lesen sich am besten. Mehrere Zeilen sind möglich. Das Motiv gilt nur bei der Form „Text“.</p>
+    <button type="button" class="knopf" id="endVorschau" style="margin-top:10px">Endbild jetzt ansehen</button>
+    <h3>FÜR DIE DATEI</h3>
+    <p class="text">Änderungen hier gelten bis zum Neuladen. Dauerhaft kopierst du diese Zeilen in den Block <code>CFG</code>:</p>
+    <pre id="endCode"></pre>
+  </div>
+
+  <div class="pane" id="paneVideo">
+    <h3>SHOW ALS VIDEO SPEICHERN</h3>
+    <p class="text">Die Show wird Bild für Bild berechnet, nicht in Echtzeit aufgenommen. Das Video ruckelt deshalb nie. Mediabunny wird erst beim Start aus dem Internet geladen.</p>
+    <div class="vgitter">
+      <label for="vFormat">Format</label>
+      <select id="vFormat"><option value="mp4">MP4 (H.264)</option><option value="webm">WebM</option></select>
+      <label for="vRes">Auflösung</label>
+      <select id="vRes"><option value="720">1280 × 720</option><option value="1080" selected>1920 × 1080</option><option value="2160">3840 × 2160</option></select>
+      <label for="vFps">Bildrate</label>
+      <select id="vFps"><option value="25">25 pro Sekunde</option><option value="30" selected>30 pro Sekunde</option><option value="60">60 pro Sekunde</option></select>
+      <label for="vQual">Qualität</label>
+      <select id="vQual"><option value="mittel">Mittel</option><option value="hoch" selected>Hoch</option><option value="sehr">Sehr hoch</option></select>
+      <label for="vSek">Zeit pro Foto</label>
+      <span><input type="number" id="vSek" min="2" max="30" step="1" value="5"> Sekunden</span>
+      <label for="vOrder">Reihenfolge</label>
+      <select id="vOrder"><option value="zufall">Zufällig</option><option value="name">Nach Dateiname</option><option value="datum">Nach Datum</option></select>
+      <label for="vEnde">Ende</label>
+      <select id="vEnde"><option value="endbild">Endbild</option><option value="stop">Letztes Foto</option></select>
+      <label for="vProbe">Probe</label>
+      <label class="haken"><input type="checkbox" id="vProbe"> nur 20 Sekunden</label>
+    </div>
+    <div class="vmusik">
+      <button type="button" class="knopf zweit klein" id="vMusikBtn">Musik wählen</button>
+      <span id="vMusikName">Keine Musik</span>
+      <button type="button" class="knopf zweit klein" id="vMusikWeg" hidden>Entfernen</button>
+      <input type="file" id="vMusikIn" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" hidden>
+    </div>
+    <div class="vfuss"><span id="vInfo"></span><button type="button" class="knopf" id="vStart">Video erstellen</button></div>
+    <p class="text" id="vMsg" hidden></p>
+    <p class="zu">Das Endbild stellst du im Reiter Endbild ein. Zu kurze Musik beginnt von vorn und blendet am Ende aus.</p>
+  </div>
+
+  <div class="pane" id="paneSetup">
+    <h3>FOTOS LADEN</h3>
+    <dl>
+      <dt>Ordner wählen</dt><dd>Beim Start den Fotoordner auswählen oder auf die Seite ziehen. Der Browser fragt eventuell nach einem Upload: Es wird nichts gesendet, die Fotos bleiben auf diesem Rechner.</dd>
+      <dt>Neu laden</dt><dd>Mit <kbd>F5</kbd> startet die Seite neu, dann den Ordner erneut wählen.</dd>
+      <dt>Datum</dt><dd>Die Reihenfolge „Datum“ nutzt das Änderungsdatum der Dateien.</dd>
+    </dl>
+    <h3>OPTISCHE EFFEKTE: TASTEN</h3>
+    <dl id="effektListe"></dl>
+    <h3>EINSTELLUNGEN</h3>
+    <p class="text">Ganz oben in <code>diashow_webgl.html</code> steht der Block <code>CFG</code>. Datei mit dem Editor öffnen, Wert ändern, speichern und mit <kbd>F5</kbd> neu laden. Änderungen per Taste gelten nur bis zum Neuladen.</p>
+    <dl id="cfgListe" style="margin-top:12px"></dl>
+  </div>
+  <p class="zu">Die Show läuft im Hintergrund weiter.</p>
+</div></div>
+
+<div id="meldung">
+  <p id="meldungText">Fotos auswählen</p>
+  <div id="balken" hidden><i></i></div>
+  <p id="meldungSub">Ordner mit den Fotos wählen oder auf diese Seite ziehen. Der Browser fragt eventuell nach einem Upload. Die Fotos bleiben auf diesem Rechner, es wird nichts gesendet.</p>
+  <div id="wahl">
+    <button type="button" class="knopf" id="btnOrdner">Fotoordner wählen</button>
+    <button type="button" class="knopf zweit" id="btnDateien">Einzelne Fotos wählen</button>
+  </div>
+  <input type="file" id="inOrdner" webkitdirectory multiple hidden>
+  <input type="file" id="inDateien" accept="image/jpeg,image/png" multiple hidden>
+</div>
+
+<script>
+/* ====================================================================
+   Einstellungen
+   ==================================================================== */
+const CFG = {
+  REIHENFOLGE: "zufall",      // "zufall", "name" oder "datum" (Taste M schaltet live um)
+  TITEL: false,               // Beschriftung aus dem Dateinamen (Taste T)
+  TIEFENSCHAERFE: true,       // Tischrand weich, Mitte scharf (Taste B)
+  GLANZ: 0.4,                 // Glanz auf dem grossen Foto (Lichtstreifen und Glanzpunkte): 0.0 bis 1.0, 0 = aus (Taste G)
+  STAUB: true,                // Staub im Lichtkegel (Taste D)
+  BOKEH: true,                // Große, unscharfe Lichter im Vordergrund des Staubs
+  LICHTKEGEL_WANDERT: true,   // Der Lichtkegel schwenkt langsam und leuchtet den Haufen stellenweise an (Taste L)
+  STAUB_MITZUG: true,         // Das einfliegende Foto zieht den Staub ein Stück mit
+  KORN: "vision3-50d",        // Filmkorn (Taste K wechselt, von fein nach grob): "vision3-50d", "vision3-250d", "vision3-500t",
+                              // "vision3-500t-16mm", "tri-x", "hp5", "super8" oder "aus"
+  KORN_STAERKE: 1,            // 1 = normal, 0.5 = dezent, 2 = deutlich
+  CHROMA_AB: 1,               // Farbsaum zum Rand hin (chromatische Aberration), 0 = aus (Taste C)
+  WOELBUNG: true,             // Das einfliegende Foto biegt sich im Flug
+  WOELBUNG_STAERKE: 1.5,      // Stärke der Biegung: 1 = Stand vorher, 1.5 = anderthalbfach, 0.5 = dezent
+  LUFTSTOSS: true,            // Fotos in der Nähe rutschen beim Aufkommen leicht weg
+  LUFTSTOSS_STAERKE: 2,       // 1 = leicht, 2 = doppelt so stark
+  START_ANZAHL: 60,           // So viele Fotos liegen beim Start schon auf dem Tisch
+  START_AUSSCHLIESSEN: false, // true: Startfotos werden später nicht mehr gross gezeigt
+  INTERVAL: 5000,             // Millisekunden pro Foto (Pfeil hoch/runter ändert das live)
+  ALTERUNG: 0.004,            // Wie schnell tiefer liegende Fotos dunkler werden (0 = aus)
+  TEX_TISCH: 512,             // Texturgrösse der Fotos auf dem Tisch (kleiner = weniger Grafikspeicher)
+  TEX_GROSS: 2048,            // Texturgrösse des grossen Fotos
+  MAX_DPR: 2,                 // Maximale Pixeldichte (1 = am schnellsten)
+  AUTO_QUALITAET: true,       // Senkt die Auflösung selbst, wenn der Rechner nicht mitkommt
+  ENDE: "loop",               // Nach dem letzten Foto: "loop" (von vorn), "stop" (stehen bleiben) oder "endbild"
+  FINALE: {                   // Das Endbild: die Fotos fliegen aus dem Haufen zu einem Motiv zusammen
+    FORM: "text",             // Was die Fotos am Ende bilden: "text", "herz" oder "kreis"
+    MOTIV: "80",              // Bei FORM "text": der Text aus Fotos, mehrzeilig mit \n, z. B. "Oma\n80"
+    TEXT: "Alles Gute zum 80. Geburtstag"   // Schriftzug unten, "" = kein Schriftzug
+  }
+};
+</script>
+<script>
+(() => {
+'use strict';
+
+/* ---------- Helfer ---------- */
+const $ = id => document.getElementById(id);
+const rnd = (a, b) => a + Math.random() * (b - a);
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const RAD = Math.PI / 180;
+
+/* Uhr der Show. Live ist es die echte Zeit. Beim Videoexport läuft eine virtuelle Uhr,
+   die pro Bild genau eine Bildlänge weiterspringt. Alle Abläufe der Show hängen an dieser Uhr. */
+const vclock = { on: false, t: 0, q: [], n: 0 };
+const nowMs = () => vclock.on ? vclock.t : performance.now();
+function later(fn, ms) {
+  if (!vclock.on) return setTimeout(fn, ms);
+  const id = 'v' + (++vclock.n); vclock.q.push({ id, at: vclock.t + ms, fn }); return id;
+}
+function unlater(id) {
+  if (typeof id === 'string') { const i = vclock.q.findIndex(x => x.id === id); if (i >= 0) vclock.q.splice(i, 1); }
+  else clearTimeout(id);
+}
+function runDue() {   // fällige Aufgaben der virtuellen Uhr ausführen, gibt ihre Anzahl zurück
+  let n = 0;
+  for (;;) {
+    let best = -1;
+    for (let i = 0; i < vclock.q.length; i++) if (vclock.q[i].at <= vclock.t && (best < 0 || vclock.q[i].at < vclock.q[best].at)) best = i;
+    if (best < 0) return n;
+    const x = vclock.q.splice(best, 1)[0]; n++;
+    try { x.fn(); } catch (e) { console.error(e); }
+  }
+}
+const wait = ms => new Promise(r => later(r, ms));
+const mc = new MessageChannel(); let mcRes = null;
+mc.port1.onmessage = () => { const r = mcRes; mcRes = null; if (r) r(); };
+const yieldTick = () => new Promise(r => { mcRes = r; mc.port2.postMessage(0); });   // gibt dem Browser Luft, ohne gedrosselt zu werden
+const ease = {
+  inOutCubic: p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2,
+  outQuart: p => 1 - Math.pow(1 - p, 4),
+  inCubic: p => p * p * p
+};
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+const natural = (a, b) => a.localeCompare(b, 'de', { numeric: true, sensitivity: 'base' });
+
+/* ---------- WebGL 2 ---------- */
+const canvas = $('gl');
+const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
+if (!gl) {
+  $('meldungText').textContent = 'WebGL 2 wird hier nicht unterstützt';
+  $('meldungSub').textContent = 'Bitte einen aktuellen Chrome, Edge oder Firefox benutzen oder die Canvas Variante (diashow.html) nehmen.';
+  $('wahl').hidden = true; return;
+}
+const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+const maxAniso = aniso ? gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT) : 1;
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); flash('Grafikfehler. Bitte mit F5 neu laden.', 60000); });
+
+/* ====================================================================
+   Shader
+   ==================================================================== */
+const HEAD = '#version 300 es\nprecision highp float;\nprecision highp sampler2D;\n';
+
+const COMMON = `
+uniform vec2 u_view;
+uniform vec2 u_poolC; uniform vec2 u_poolR; uniform float u_poolI;
+float poolA(vec2 p){ float t = length((p - u_poolC) / u_poolR); return t < .72 ? .45 * (1. - t / .72) : 0.; }
+float vigA(vec2 p){ float t = length((p - vec2(.5, .48) * u_view) / (.82 * u_view)); return t < .48 ? 0. : .62 * min(1., (t - .48) / .52); }
+float edgeM(vec2 p){ return smoothstep(.45, 1.05, length((p - .5 * u_view) / (.62 * u_view))); }
+float blurPx(float m){ return m < .5 ? mix(0., 2.5, m * 2.) : mix(2.5, 8., m * 2. - 1.); }
+float darkAt(vec2 p){ return (1. - poolA(p) * u_poolI) * (1. - vigA(p)); }
+`;
+
+const CONE = `
+uniform vec2 u_beamT;   // Ziel des Lichtkegels in Bildschirmanteilen
+float cone(vec2 p){
+  vec2 O = vec2(-.08, -.12) * u_view; vec2 T = u_beamT * u_view;
+  float L = length(u_view); vec2 a = normalize(T - O);
+  vec2 d = p - O; float al = dot(d, a); float pe = dot(d, vec2(-a.y, a.x));
+  float w = .05 * L + .2 * max(al, 0.);
+  return exp(-pe * pe / (w * w)) * smoothstep(0., .18 * L, al) * exp(-max(al, 0.) / (1.1 * L));
+}
+float rays(vec2 p, float t){   // Lichtstrahlen, die langsam im Kegel wandern
+  vec2 O = vec2(-.08, -.12) * u_view; vec2 T = u_beamT * u_view; vec2 a = normalize(T - O);
+  float pe = dot(p - O, vec2(-a.y, a.x));
+  return .7 + .3 * sin(pe * .05 + t * .35) * sin(pe * .019 - t * .21 + 1.3);
+}
+`;
+
+const VS_FULL = HEAD + `void main(){ vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2. - 1., 0., 1.); }`;
+
+/* Foto: Gitter mit Papierwölbung, Neigung und Perspektive */
+const VS_PHOTO = HEAD + `
+layout(location = 0) in vec2 a_uv;
+uniform vec2 u_view, u_center, u_size, u_tilt;
+uniform float u_rot, u_margin, u_persp;
+uniform vec4 u_bend;
+out vec2 v_uv; out vec2 v_local; out vec2 v_scr; out vec3 v_n;
+void main(){
+  vec2 lp = (a_uv - .5) * (u_size + 2. * u_margin);
+  v_local = lp; v_uv = .5 + lp / u_size;
+  vec2 hs = .5 * u_size; float hd = length(hs);
+  vec2 bd = vec2(cos(u_bend.z), sin(u_bend.z));
+  float s = dot(lp, bd) / hd;
+  float z = -u_bend.x * s * s + u_bend.y * (lp.x * lp.y) / (hs.x * hs.y);
+  vec2 dz = -2. * u_bend.x * s / hd * bd + u_bend.y * vec2(lp.y, lp.x) / (hs.x * hs.y);
+  vec3 n = normalize(vec3(-dz, 1.));
+  float c = cos(u_rot), sn = sin(u_rot);
+  vec3 P = vec3(c * lp.x - sn * lp.y, sn * lp.x + c * lp.y, z);
+  vec3 N = vec3(c * n.x - sn * n.y, sn * n.x + c * n.y, n.z);
+  float ct = cos(u_tilt.x), st = sin(u_tilt.x);
+  P = vec3(P.x, P.y * ct - P.z * st, P.y * st + P.z * ct);
+  N = vec3(N.x, N.y * ct - N.z * st, N.y * st + N.z * ct);
+  float cy = cos(u_tilt.y), sy = sin(u_tilt.y);
+  P = vec3(P.x * cy + P.z * sy, P.y, -P.x * sy + P.z * cy);
+  N = vec3(N.x * cy + N.z * sy, N.y, -N.x * sy + N.z * cy);
+  float k = u_persp / (u_persp - P.z);
+  vec2 scr = u_center + P.xy * k;
+  v_scr = scr; v_n = N;
+  gl_Position = vec4(scr.x / u_view.x * 2. - 1., 1. - scr.y / u_view.y * 2., 0., 1.);
+}`;
+
+const FS_PHOTO = HEAD + COMMON + `
+uniform sampler2D u_tex; uniform vec2 u_size;
+uniform float u_bright, u_look, u_alpha, u_lit, u_spec, u_sweep, u_sweepAmt, u_blurOn;
+in vec2 v_uv; in vec2 v_local; in vec2 v_scr; in vec3 v_n;
+out vec4 o;
+void main(){
+  float bias = 0.;
+  if (u_look > 0.) bias = log2(1. + blurPx(edgeM(v_scr) * u_blurOn) * u_look * .6);
+  vec4 t = texture(u_tex, v_uv, bias);
+  vec2 d = .5 * u_size - abs(v_local);
+  float edge = clamp(min(d.x, d.y) + .5, 0., 1.);
+  vec3 col = t.rgb * u_bright;
+  if (u_lit > 0. || u_spec > 0.) {   // Licht und Glanz nur, wenn gebraucht
+    vec3 L = normalize(vec3(-.5, -.6, .62));
+    vec3 n = normalize(v_n);
+    col *= 1. + u_lit * (dot(n, L) - L.z);
+    if (u_spec > 0.) {
+      vec3 Hv = normalize(L + vec3(0., 0., 1.));
+      col += pow(max(dot(n, Hv), 0.), 45.) * u_spec * t.a * vec3(1., .97, .9);
+    }
+  }
+  if (u_look > 0.) col *= mix(1., darkAt(v_scr), u_look);
+  if (u_sweepAmt > 0.) {   // wandernder Lichtstreifen
+    vec2 q = v_uv - .5; float s = (q.x + q.y) * 1.414;
+    float a = (s - u_sweep) / .11, b = (s - u_sweep - .22) / .035;
+    col += (exp(-a * a) + .35 * exp(-b * b)) * u_sweepAmt * t.a * vec3(1., .97, .9);
+  }
+  o = vec4(col, t.a) * edge * u_alpha;
+}`;
+
+/* Fotos auf dem Tisch: nur Textur, Helligkeit und Kantenglättung */
+const FS_PILE = HEAD + `
+uniform sampler2D u_tex; uniform vec2 u_size; uniform float u_bright;
+in vec2 v_uv; in vec2 v_local;
+out vec4 o;
+void main(){
+  vec4 t = texture(u_tex, v_uv);
+  vec2 d = .5 * u_size - abs(v_local);
+  o = vec4(t.rgb * u_bright, t.a) * clamp(min(d.x, d.y) + .5, 0., 1.);
+}`;
+
+/* Schatten: Kontur folgt dem Alphakanal, weicher Rand ohne teure Fehlerfunktion */
+const FS_SHADOW = HEAD + `
+uniform sampler2D u_tex; uniform vec2 u_size, u_shOffL;
+uniform float u_sigma, u_shAlpha, u_lod;
+in vec2 v_uv; in vec2 v_local;
+out vec4 o;
+void main(){
+  vec2 q = v_local - u_shOffL;
+  float k = u_sigma * 1.9;
+  vec2 e = smoothstep(vec2(-k), vec2(k), .5 * u_size - abs(q));
+  float a = textureLod(u_tex, clamp(.5 + q / u_size, 0., 1.), u_lod).a;
+  o = vec4(0., 0., 0., e.x * e.y * a * u_shAlpha);
+}`;
+
+const FS_BLUR = HEAD + `
+uniform sampler2D u_src; uniform vec2 u_dstRes, u_dir;
+out vec4 o;
+void main(){
+  vec2 uv = gl_FragCoord.xy / u_dstRes; vec4 acc = vec4(0.); float ws = 0.;
+  for (int i = -4; i <= 4; i++) { float w = exp(-float(i * i) / 8.82); acc += texture(u_src, uv + u_dir * float(i)) * w; ws += w; }
+  o = acc / ws;
+}`;
+
+const FS_COMP = HEAD + COMMON + CONE + `
+uniform sampler2D u_pile, u_med, u_strong;
+uniform vec2 u_res;
+uniform float u_blurOn, u_dim, u_shaft, u_time, u_beamLit;
+out vec4 o;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void main(){
+  vec2 uv = gl_FragCoord.xy / u_res;
+  vec2 p = vec2(uv.x, 1. - uv.y) * u_view;
+  float tb = length((p - vec2(.5, .45) * u_view) / (u_view * .7071));
+  vec3 bg = mix(vec3(.149, .188, .173), vec3(.075, .098, .094), smoothstep(0., .78, tb));
+  vec4 s = texture(u_pile, uv); vec4 m = texture(u_med, uv); vec4 b = texture(u_strong, uv);
+  float k = edgeM(p) * u_blurOn;
+  vec4 c = k < .5 ? mix(s, m, k * 2.) : mix(m, b, k * 2. - 1.);
+  c.rgb *= 1. + cone(p) * rays(p, u_time) * u_beamLit;   // der Strahl leuchtet die Fotos an
+  vec3 col = c.rgb + bg * (1. - c.a);
+  col *= darkAt(p);
+  col *= 1. - u_dim;
+  col += cone(p) * rays(p, u_time) * u_shaft * vec3(1., .95, .85);
+  col += (hash(gl_FragCoord.xy) - .5) / 255.;
+  o = vec4(col, 1.);
+}`;
+
+const VS_DUST = HEAD + `
+uniform vec2 u_view;
+` + CONE + `
+layout(location = 0) in vec4 a_seed;
+uniform float u_time, u_dpr, u_bokeh;
+uniform vec4 u_wake; uniform vec2 u_wakeR;   // Mitzug: Versatz (xy), Mitte des einfliegenden Fotos (zw), Einflussbereich
+uniform vec4 u_gust[3];   // x, y, Startzeit, Stärke der letzten Luftstösse
+out float v_a; out float v_type; out vec3 v_col; out float v_rot;
+float h11(float x){ return fract(sin(x * 91.3458) * 47453.5453); }
+void main(){
+  float t = u_time;
+  float h1 = h11(a_seed.x * 13.7 + a_seed.y * 7.1), h2 = h11(a_seed.z * 31.1 + a_seed.w * 5.3);
+  float typ = 0.;
+  if (h1 > .955) typ = 1.;            // wenige Bokeh im Vordergrund
+  else if (h1 < .13) typ = 2.;        // Funkeln
+  float depth = typ == 1. ? .8 + .2 * h2 : a_seed.z;   // 0 = weit weg, 1 = ganz nah
+  float x = a_seed.x + .035 * sin(t * .11 * (1. + a_seed.z) + a_seed.w * 40.) + .02 * sin(t * .071 + a_seed.y * 20.);
+  float y = a_seed.y + .04 * cos(t * .09 * (1. + a_seed.w) + a_seed.z * 30.) + .02 * cos(t * .063 + a_seed.x * 25.);
+  vec2 p = vec2(x, y) * u_view;
+  // Parallaxe: nahe Teilchen schwingen weiter als ferne, Bokeh zusätzlich auf eigenen Bahnen
+  p += vec2(sin(t * .045 + h2 * 6.28) * 30., cos(t * .037 + h1 * 6.28) * 18.) * (.2 + depth * 1.1);
+  if (typ == 1.) p += vec2(sin(t * .06 * (1. + h2) + h1 * 20.), cos(t * .05 * (1. + h1) + h2 * 20.)) * u_view.y * .05;
+  vec2 wd = (p - u_wake.zw) / u_wakeR;
+  p += u_wake.xy * exp(-dot(wd, wd)) * (.4 + depth);   // Luft wird vom Foto ein Stück mitgezogen
+  float boost = 0.;
+  for (int i = 0; i < 3; i++) {   // Luftstoss beim Landen: Staub wirbelt weg und glitzert auf
+    vec4 g = u_gust[i]; float age = t - g.z;
+    if (age < 0. || age > 9. || g.w <= 0.) continue;
+    vec2 d = p - g.xy; float r = length(d) + 1.;
+    float reach = exp(-r / (.3 * u_view.y));
+    float env = (1. - exp(-age * 6.)) * exp(-age * .45);   // eine einzige weiche Bewegung
+    p += d / r * g.w * reach * env * 55. * (.4 + depth) * (typ == 1. ? 1.5 : 1.);
+    boost += reach * exp(-age * 1.4) * g.w;
+  }
+  float tw = .55 + .45 * sin(t * (.6 + a_seed.x * 1.8) + a_seed.y * 30.);
+  float size = 1.6 + a_seed.z * 4.5;
+  float c = cone(p) * rays(p, t);
+  if (typ == 2.) {
+    size = 8. + h2 * 8.; tw = .08 + pow(max(0., sin(t * (.35 + h2 * .6) + h1 * 80.)), 10.);
+    v_a = (c * .9 + .06) * tw * (1. + boost * 3.);
+  } else if (typ == 1.) {
+    size = (40. + h2 * 70.) * (1. + .08 * sin(t * .3 + h2 * 9.));   // Schärfe atmet leicht
+    v_a = c * .3 * (.6 + .4 * sin(t * .22 + h1 * 30.)) * u_bokeh;
+  } else {
+    v_a = c * (.3 + .7 * a_seed.z) * tw * (1.1 + boost * 2.2);
+  }
+  v_type = typ; v_rot = h2 * 6.283 + t * .03 * (h1 - .5);
+  vec3 warm = mix(vec3(1., .96, .85), vec3(1., .8, .5), h2);
+  vec3 irid = .5 + .5 * cos(6.283 * (t * .04 + h1 * 3. + vec3(0., .33, .67)));
+  v_col = (typ == 0. && h2 > .9) ? mix(vec3(1.), irid, .65) : warm;
+  gl_PointSize = size * u_dpr;
+  gl_Position = vec4(p.x / u_view.x * 2. - 1., 1. - p.y / u_view.y * 2., 0., 1.);
+}`;
+const FS_POST = HEAD + `
+uniform sampler2D u_scene, u_grain;
+uniform vec2 u_res; uniform float u_ca;
+uniform vec4 u_g1;   // Stärke, Korngröße in Pixeln, Versatz x, Versatz y
+uniform vec4 u_g2;   // Grundanteil, Anteil in den Mitteltönen, Lage und Breite der Mitteltöne
+out vec4 o;
+void main(){
+  vec2 uv = gl_FragCoord.xy / u_res;
+  vec3 col;
+  if (u_ca > 0.) {   // Farbsaum wächst mit dem Abstand zur Mitte, wie die Vignette
+    vec2 c = uv - .5, ca = c; ca.x *= u_res.x / u_res.y;
+    vec2 off = c * dot(ca, ca) * u_ca;
+    vec3 s0 = texture(u_scene, uv + off).rgb, s1 = texture(u_scene, uv + off * .5).rgb, s2 = texture(u_scene, uv).rgb;
+    vec3 s3 = texture(u_scene, uv - off * .5).rgb, s4 = texture(u_scene, uv - off).rgb;
+    col = vec3((s0.r + .5 * s1.r) / 1.5, (.5 * s1.g + s2.g + .5 * s3.g) / 2., (.5 * s3.b + s4.b) / 1.5);
+  } else col = texture(u_scene, uv).rgb;
+  if (u_g1.x > 0.) {
+    vec2 gp = gl_FragCoord.xy / u_g1.y + u_g1.zw;
+    vec3 g = (texture(u_grain, gp / 512.).rgb + texture(u_grain, gp.yx * .73 / 512. + .37).rgb - 1.) * (5.882 / 1.4142);
+    float L = dot(col, vec3(.2126, .7152, .0722)), dl = (L - u_g2.z) / u_g2.w;
+    col += g * (u_g2.x + u_g2.y * exp(-dl * dl)) * u_g1.x;
+  }
+  o = vec4(col, 1.);
+}`;
+const FS_DUST = HEAD + `
+in float v_a; in float v_type; in vec3 v_col; in float v_rot; out vec4 o;
+void main(){
+  vec2 q = (gl_PointCoord - .5) * 2.; float r = length(q); float a;
+  if (v_type < .5) { a = 1. - smoothstep(0., 1., r); a *= a; }
+  else if (v_type < 1.5) {   // Bokeh: Sechseck mit weichen Ecken, je Teilchen anders gedreht
+    float ang = atan(q.y, q.x) + v_rot;
+    float seg = 6.2831853 / 6.;
+    float poly = cos(floor(.5 + ang / seg) * seg - ang) * r;
+    float dd = mix(poly / .86, r / .98, .4);
+    a = (1. - smoothstep(.86, 1., dd)) * (.35 + .65 * smoothstep(.45, .95, dd)) * .6;
+  } else {   // Funkeln: vierzackiger Stern
+    float c = cos(v_rot), s = sin(v_rot); vec2 k = vec2(c * q.x - s * q.y, s * q.x + c * q.y);
+    float star = exp(-abs(k.x) * 16.) * exp(-abs(k.y) * 2.4) + exp(-abs(k.y) * 16.) * exp(-abs(k.x) * 2.4);
+    a = clamp(star + exp(-r * r * 30.), 0., 1.) * (1. - smoothstep(.75, 1., r));
+  }
+  o = vec4(v_col * a * v_a, a * v_a);
+}`;
+
+function makeProg(vs, fs) {
+  const p = gl.createProgram();
+  for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+    const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+    gl.attachShader(p, sh);
+  }
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) { const info = gl.getActiveUniform(p, i); u[info.name.replace(/\[0\]$/, '')] = gl.getUniformLocation(p, info.name); }
+  return { p, u };
+}
+let pPhoto, pShadow, pPile, pBlur, pComp, pDust, pPost;
+try {
+  pPhoto = makeProg(VS_PHOTO, FS_PHOTO); pShadow = makeProg(VS_PHOTO, FS_SHADOW); pPile = makeProg(VS_PHOTO, FS_PILE);
+  pBlur = makeProg(VS_FULL, FS_BLUR); pComp = makeProg(VS_FULL, FS_COMP); pDust = makeProg(VS_DUST, FS_DUST); pPost = makeProg(VS_FULL, FS_POST);
+} catch (e) {
+  console.error(e); $('meldungText').textContent = 'Shader Fehler'; $('meldungSub').textContent = String(e.message || e).slice(0, 300); $('wahl').hidden = true; return;
+}
+
+/* ---------- Gitter, Staub ---------- */
+function makeMesh(n) {
+  const v = [], idx = [];
+  for (let y = 0; y <= n; y++) for (let x = 0; x <= n; x++) v.push(x / n, y / n);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const a = y * (n + 1) + x, b = a + 1, c = a + n + 1, d = c + 1; idx.push(a, b, c, b, d, c);
+  }
+  const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+  const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+  return { vao, count: idx.length };
+}
+const meshQuad = makeMesh(1), meshGrid = makeMesh(14);
+const vaoEmpty = gl.createVertexArray();
+
+const DUST_N = 520;
+const vaoDust = gl.createVertexArray();
+{
+  const seeds = new Float32Array(DUST_N * 4);
+  for (let i = 0; i < DUST_N; i++) {   // verteilt über alle Lagen, die der wandernde Lichtkegel erreicht
+    const ax = rnd(.34, .7) + .08, ay = rnd(.44, .7) + .12, len = Math.hypot(ax, ay);
+    let x, y, k = 0;
+    do {
+      const s = Math.pow(Math.random(), .85), g = (Math.random() + Math.random() + Math.random() - 1.5) * 1.1;
+      const w = .06 + .22 * s;
+      x = -.08 + ax * s * 1.25 + (-ay / len) * g * w; y = -.12 + ay * s * 1.25 + (ax / len) * g * w;
+    } while ((x < -.02 || x > 1.02 || y < -.02 || y > 1.02) && ++k < 30);
+    seeds.set([x, y, Math.random(), Math.random()], i * 4);
+  }
+  gl.bindVertexArray(vaoDust);
+  const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, seeds, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+}
+gl.bindVertexArray(null);
+gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
+
+/* ---------- Texturen und Zielpuffer ---------- */
+let texCount = 0, texBytes = 0;
+function upload(bmp) {
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bmp);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const bytes = bmp.width * bmp.height * 5.33;
+  texCount++; texBytes += bytes;
+  return { t, w: bmp.width, h: bmp.height, bytes };
+}
+function freeTex(x) { if (!x) return; gl.deleteTexture(x.t); texCount--; texBytes -= x.bytes; }
+function makeFbo(w, h) {
+  w = Math.max(1, w | 0); h = Math.max(1, h | 0);
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+  return { t, fb, w, h };
+}
+function freeFbo(f) { if (!f) return; gl.deleteTexture(f.t); gl.deleteFramebuffer(f.fb); }
+
+/* ====================================================================
+   Zustand
+   ==================================================================== */
+let W = innerWidth, H = innerHeight, dprCap = CFG.MAX_DPR, dpr = 1;
+const video = { on: false, busy: false, dpr: 1, cancel: false, contentEnd: Infinity, hold: 3000, total: 0 };   // Zustand des Videoexports
+let fboPile, fboA, fboB, fboC, fboD, fboScene;
+const pile = [];            // Fotos auf dem Tisch, unten zuerst
+const PILE_MAX = 420;
+let pileDirty = true;
+const fallers = [];         // Fotos im Fall
+let cur = null;             // grosses Foto
+let items = [], baseItems = [], seq = [], idx = -1, token = 0, playing = true, timer = 0, finaleOn = false;
+const MODI = ['zufall', 'name', 'datum'];
+const MODUS_TEXT = { zufall: 'zufällig', name: 'nach Dateiname', datum: 'nach Änderungsdatum' };
+let mode = MODI.includes(CFG.REIHENFOLGE) ? CFG.REIHENFOLGE : 'zufall';
+const pool = { cx: W / 2, cy: H * .47, rx: W * .42, ry: H * .52, i: 0 };
+const beam = { x: .55, y: .62 }, wake = { x: 0, y: 0 };   // Ziel des Lichtkegels, Mitzug des Staubs
+let wakeHero = null, wakeLX = 0, wakeLY = 0;
+let blurAmt = CFG.TIEFENSCHAERFE ? 1 : 0, dim = 0, finaleSprites = null, visCount = 0, draws = 0;
+
+const SH_HERO = [16, 28, 18, .55];   // x, y, Weichheit, Deckkraft
+const SH_TISCH = [2, 3, 3, .62];
+
+function setupSize() {
+  dpr = video.on ? video.dpr : Math.min(devicePixelRatio || 1, dprCap);   // Video: feste Höhe 1080, Pixeldichte aus der Videoauflösung
+  canvas.width = Math.max(1, Math.round(W * dpr)); canvas.height = Math.max(1, Math.round(H * dpr));
+  for (const f of [fboPile, fboA, fboB, fboC, fboD, fboScene]) freeFbo(f);
+  const pw = canvas.width, ph = canvas.height;
+  fboPile = makeFbo(pw, ph);
+  fboA = makeFbo(pw / 2, ph / 2); fboB = makeFbo(pw / 2, ph / 2);
+  fboC = makeFbo(pw / 4, ph / 4); fboD = makeFbo(pw / 4, ph / 4);
+  fboScene = makeFbo(pw, ph);
+  pileDirty = true;
+}
+function onResize() {
+  if (video.on) return;   // beim Export bleibt die Bildgrösse fest
+  const nw = innerWidth, nh = innerHeight;
+  if (nw !== W || nh !== H) {
+    const sx = nw / W, sy = nh / H;
+    for (const p of pile) { p.x *= sx; p.y *= sy; p.w *= sy; p.h *= sy; }
+    for (const h of fallers) { h.cx *= sx; h.cy *= sy; h.w *= sy; h.h *= sy; h.x *= sx; h.y *= sy; }
+    W = nw; H = nh;
+    if (cur) layoutHero(cur);
+    for (const s of finaleSprites || []) { s.tx *= sx; s.ty *= sy; s.sx *= sx; s.sy *= sy; s.L1 *= sy; s.L0 *= sy; }
+  }
+  setupSize();
+}
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(onResize, 120); });
+
+/* ---------- Tween Schleife ---------- */
+const tweens = new Set();
+function tween(dur, delay, fn, done) {
+  const t = { t0: nowMs() + delay, dur, fn, done }; tweens.add(t); return t;
+}
+const cancel = t => { if (t) tweens.delete(t); };
+function runTweens(now) {
+  for (const t of [...tweens]) {
+    if (!tweens.has(t) || now < t.t0) continue;
+    const p = Math.min(1, (now - t.t0) / t.dur);
+    t.fn(p);
+    if (p >= 1) { tweens.delete(t); if (t.done) t.done(); }
+  }
+}
+
+/* ====================================================================
+   Zeichnen
+   ==================================================================== */
+const S = { x: 0, y: 0, w: 0, h: 0, rot: 0, tx: 0, ty: 0, bA: 0, bB: 0, bDir: 0, bright: 1, look: 0, alpha: 1, lit: 0, spec: 0, sweep: -9, sweepAmt: 0, grid: false };
+
+function setCommon(u) {
+  gl.uniform2f(u.u_view, W, H);
+  gl.uniform2f(u.u_poolC, pool.cx, pool.cy); gl.uniform2f(u.u_poolR, pool.rx, pool.ry); gl.uniform1f(u.u_poolI, pool.i);
+}
+function bindTex(unit, t) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); }
+
+function drawShadow(tex, S, sh) {
+  const u = pShadow.u; gl.useProgram(pShadow.p);
+  const pad = sh[2] * 3 + Math.max(Math.abs(sh[0]), Math.abs(sh[1])) + 2;
+  const c = Math.cos(S.rot), s = Math.sin(S.rot);
+  gl.uniform2f(u.u_view, W, H); gl.uniform2f(u.u_center, S.x, S.y); gl.uniform2f(u.u_size, S.w, S.h);
+  gl.uniform1f(u.u_rot, S.rot); gl.uniform1f(u.u_margin, pad); gl.uniform1f(u.u_persp, 1100);
+  gl.uniform2f(u.u_tilt, 0, 0); gl.uniform4f(u.u_bend, 0, 0, 0, 0);
+  gl.uniform2f(u.u_shOffL, c * sh[0] + s * sh[1], -s * sh[0] + c * sh[1]);
+  gl.uniform1f(u.u_sigma, Math.max(.5, sh[2])); gl.uniform1f(u.u_shAlpha, sh[3] * S.alpha);
+  gl.uniform1f(u.u_lod, Math.log2(Math.max(1, sh[2] * Math.max(tex.w, tex.h) / Math.max(S.w, S.h))));
+  bindTex(0, tex.t); gl.uniform1i(u.u_tex, 0);
+  gl.bindVertexArray(meshQuad.vao); gl.drawElements(gl.TRIANGLES, meshQuad.count, gl.UNSIGNED_SHORT, 0); draws++;
+}
+function drawPhoto(tex, S) {
+  const u = pPhoto.u; gl.useProgram(pPhoto.p); setCommon(u);
+  gl.uniform2f(u.u_center, S.x, S.y); gl.uniform2f(u.u_size, S.w, S.h);
+  gl.uniform1f(u.u_rot, S.rot); gl.uniform1f(u.u_margin, 1.5); gl.uniform1f(u.u_persp, 1100);
+  gl.uniform2f(u.u_tilt, S.tx, S.ty); gl.uniform4f(u.u_bend, S.bA, S.bB, S.bDir, 0);
+  gl.uniform1f(u.u_bright, S.bright); gl.uniform1f(u.u_look, S.look); gl.uniform1f(u.u_alpha, S.alpha);
+  gl.uniform1f(u.u_lit, S.lit); gl.uniform1f(u.u_spec, S.spec);
+  gl.uniform1f(u.u_sweep, S.sweep); gl.uniform1f(u.u_sweepAmt, S.sweepAmt); gl.uniform1f(u.u_blurOn, blurAmt);
+  bindTex(0, tex.t); gl.uniform1i(u.u_tex, 0);
+  const m = S.grid ? meshGrid : meshQuad;
+  gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_SHORT, 0); draws++;
+}
+
+function drawPilePhoto(tex, S) {
+  const u = pPile.u; gl.useProgram(pPile.p);
+  gl.uniform2f(u.u_view, W, H); gl.uniform2f(u.u_center, S.x, S.y); gl.uniform2f(u.u_size, S.w, S.h);
+  gl.uniform1f(u.u_rot, S.rot); gl.uniform1f(u.u_margin, 1.5); gl.uniform1f(u.u_persp, 1100);
+  gl.uniform2f(u.u_tilt, 0, 0); gl.uniform4f(u.u_bend, 0, 0, 0, 0);
+  gl.uniform1f(u.u_bright, S.bright); bindTex(0, tex.t); gl.uniform1i(u.u_tex, 0);
+  gl.bindVertexArray(meshQuad.vao); gl.drawElements(gl.TRIANGLES, meshQuad.count, gl.UNSIGNED_SHORT, 0); draws++;
+}
+
+/* ---------- Sichtbarkeit: komplett verdeckte Fotos werden nicht gezeichnet ---------- */
+let cov = new Uint8Array(1);
+function cullPile() {
+  const cs = 24, gw = Math.ceil(W / cs) + 1, gh = Math.ceil(H / cs) + 1;
+  if (cov.length < gw * gh) cov = new Uint8Array(gw * gh);
+  cov.fill(0, 0, gw * gh);
+  const vis = [], reach = 14, hr = cs * .7071;
+  for (let i = pile.length - 1; i >= 0; i--) {
+    const p = pile[i], c = Math.cos(p.rot * RAD), s = Math.sin(p.rot * RAD), hw = p.w / 2, hh = p.h / 2;
+    const ex = Math.abs(c) * hw + Math.abs(s) * hh + reach, ey = Math.abs(s) * hw + Math.abs(c) * hh + reach;
+    if (p.x + ex < 0 || p.x - ex > W || p.y + ey < 0 || p.y - ey > H) continue;
+    const x0 = clamp(Math.floor((p.x - ex) / cs), 0, gw - 1), x1 = clamp(Math.floor((p.x + ex) / cs), 0, gw - 1);
+    const y0 = clamp(Math.floor((p.y - ey) / cs), 0, gh - 1), y1 = clamp(Math.floor((p.y + ey) / cs), 0, gh - 1);
+    let visible = false;
+    for (let gy = y0; gy <= y1 && !visible; gy++) for (let gx = x0; gx <= x1; gx++) {
+      if (cov[gy * gw + gx]) continue;
+      const dx = (gx + .5) * cs - p.x, dy = (gy + .5) * cs - p.y;
+      if (Math.abs(c * dx + s * dy) <= hw + reach + hr && Math.abs(-s * dx + c * dy) <= hh + reach + hr) { visible = true; break; }
+    }
+    if (!visible) continue;
+    vis.push(i);
+    if (p.opaque) {
+      const iw = hw - hr - 3, ih = hh - hr - 3;
+      if (iw > 0 && ih > 0) for (let gy = y0; gy <= y1; gy++) for (let gx = x0; gx <= x1; gx++) {
+        const dx = (gx + .5) * cs - p.x, dy = (gy + .5) * cs - p.y;
+        if (Math.abs(c * dx + s * dy) <= iw && Math.abs(-s * dx + c * dy) <= ih) cov[gy * gw + gx] = 1;
+      }
+    }
+  }
+  return vis.reverse();
+}
+
+/* ---------- Tisch in den Zwischenspeicher zeichnen und weichzeichnen ---------- */
+function blurPass(src, dst, dx, dy) {
+  gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fb); gl.viewport(0, 0, dst.w, dst.h);
+  gl.useProgram(pBlur.p); bindTex(0, src.t); gl.uniform1i(pBlur.u.u_src, 0);
+  gl.uniform2f(pBlur.u.u_dstRes, dst.w, dst.h); gl.uniform2f(pBlur.u.u_dir, dx, dy);
+  gl.bindVertexArray(vaoEmpty); gl.drawArrays(gl.TRIANGLES, 0, 3); draws++;
+}
+function renderPile() {
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fboPile.fb); gl.viewport(0, 0, fboPile.w, fboPile.h);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  const vis = cullPile(), n = pile.length; visCount = vis.length;
+  S.tx = S.ty = S.bA = S.bB = S.bDir = 0; S.look = 0; S.alpha = 1; S.lit = 0; S.spec = 0; S.sweepAmt = 0; S.sweep = -9; S.grid = false;
+  for (const i of vis) {
+    const p = pile[i];
+    S.x = p.x; S.y = p.y; S.w = p.w; S.h = p.h; S.rot = p.rot * RAD;
+    p.ageB = S.bright = Math.max(.32, Math.exp(-CFG.ALTERUNG * (n - 1 - i)));
+    drawShadow(p.texTable, S, SH_TISCH); drawPilePhoto(p.texTable, S);
+  }
+  gl.disable(gl.BLEND);
+  const k = dpr;
+  blurPass(fboPile, fboA, 1.2 * k / fboPile.w, 0);
+  blurPass(fboA, fboB, 0, .6 * k / fboA.h);
+  blurPass(fboB, fboC, 1.7 * k / fboB.w, 0);
+  blurPass(fboC, fboD, 0, .85 * k / fboC.h);
+}
+
+function drawHero(h, now) {
+  S.x = h.cx + h.x; S.y = h.cy + h.y; S.w = h.w * h.sc; S.h = h.h * h.sc; S.rot = h.r * RAD;
+  let bA = h.bA;
+  S.sweep = -9; S.sweepAmt = 0;
+  if (!h.fall) {
+    if (CFG.GLANZ) {   // Lichtstreifen wandert über das Foto: ab Einflug bis kurz nach der Landung
+      const p = (now - h.sweepT0) / 1700;
+      if (p >= 0 && p <= 1) { S.sweep = lerp(-1.5, 1.5, .5 - .5 * Math.cos(Math.PI * p)); S.sweepAmt = .28 * CFG.GLANZ; }
+    }
+    if (h.settled) {   // leises Atmen, weich eingeblendet, ohne Drehung oder Neigung
+      const k = ease.inOutCubic(clamp((now - h.settledAt) / 1600, 0, 1)), t = (now - h.settledAt) / 1000;
+      S.y += Math.sin(t * .9) * 1.5 * k;
+      bA += (.5 - .5 * Math.cos(t * .8)) * .004 * Math.min(S.w, S.h) * k;
+    }
+  }
+  S.tx = h.tx; S.ty = h.ty; S.bA = bA; S.bB = h.bB; S.bDir = h.bDir;
+  S.bright = h.bright; S.look = h.look; S.alpha = h.alpha; S.lit = 1.6; S.spec = CFG.GLANZ;
+  S.grid = CFG.WOELBUNG;
+  drawShadow(h.tex, S, h.sh); drawPhoto(h.tex, S);
+}
+
+function drawScreen(now) {
+  const caAmt = CFG.CHROMA_AB * .0065, grainOn = !!stock && CFG.KORN_STAERKE > 0, post = caAmt > 0 || grainOn;   // ohne beides: kein Zusatzaufwand
+  gl.bindFramebuffer(gl.FRAMEBUFFER, post ? fboScene.fb : null); gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.disable(gl.BLEND);
+  const u = pComp.u; gl.useProgram(pComp.p); setCommon(u);
+  bindTex(0, fboPile.t); bindTex(1, fboB.t); bindTex(2, fboD.t);
+  gl.uniform1i(u.u_pile, 0); gl.uniform1i(u.u_med, 1); gl.uniform1i(u.u_strong, 2);
+  gl.uniform2f(u.u_res, canvas.width, canvas.height);
+  gl.uniform1f(u.u_blurOn, blurAmt); gl.uniform1f(u.u_dim, dim); gl.uniform1f(u.u_shaft, CFG.STAUB ? .085 : 0); gl.uniform1f(u.u_time, now / 1000);
+  gl.uniform2f(u.u_beamT, beam.x, beam.y); gl.uniform1f(u.u_beamLit, CFG.STAUB ? .5 : 0);
+  gl.bindVertexArray(vaoEmpty); gl.drawArrays(gl.TRIANGLES, 0, 3); draws++;
+
+  gl.enable(gl.BLEND);
+  if (CFG.STAUB) {
+    gl.blendFunc(gl.ONE, gl.ONE);
+    const d = pDust.u; gl.useProgram(pDust.p);
+    gl.uniform2f(d.u_view, W, H); gl.uniform1f(d.u_time, now / 1000); gl.uniform1f(d.u_dpr, dpr); gl.uniform1f(d.u_bokeh, CFG.BOKEH ? 1 : 0); gl.uniform4fv(d.u_gust, gusts);
+    gl.uniform2f(d.u_beamT, beam.x, beam.y);
+    const wp = cur ? [cur.cx + cur.x, cur.cy + cur.y, cur.w * .7, cur.h * .7] : [W / 2, H / 2, W * .4, H * .4];
+    gl.uniform4f(d.u_wake, wake.x, wake.y, wp[0], wp[1]); gl.uniform2f(d.u_wakeR, wp[2], wp[3]);
+    gl.bindVertexArray(vaoDust); gl.drawArrays(gl.POINTS, 0, DUST_N); draws++;
+  }
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  for (const h of fallers) drawHero(h, now);
+  if (finaleSprites) drawFinaleSprites(now);
+  if (cur) drawHero(cur, now);
+  if (post) {   // Farbsaum und Filmkorn über allem
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.disable(gl.BLEND);
+    const g = pPost.u; gl.useProgram(pPost.p);
+    bindTex(0, fboScene.t); bindTex(1, grainOn ? grainTex : fboScene.t);
+    gl.uniform1i(g.u_scene, 0); gl.uniform1i(g.u_grain, 1); gl.uniform2f(g.u_res, canvas.width, canvas.height); gl.uniform1f(g.u_ca, caAmt);
+    if (grainOn) {
+      const step = Math.floor(now / 1000 * 24);   // 24 neue Körnungsbilder pro Sekunde
+      if (step !== grainStep) { grainStep = step; grainX = Math.random() * 512; grainY = Math.random() * 512; }
+      gl.uniform4f(g.u_g1, stock.amt * CFG.KORN_STAERKE, Math.max(1, stock.size * H / 1080 * dpr), grainX, grainY);   // Korngröße folgt der Bildhöhe wie beim Film
+      gl.uniform4f(g.u_g2, stock.base, stock.mid, stock.peak, stock.width);
+    } else gl.uniform4f(g.u_g1, 0, 1, 0, 0);
+    gl.bindVertexArray(vaoEmpty); gl.drawArrays(gl.TRIANGLES, 0, 3); draws++;
+  }
+  if (video.on) drawVideoOverlays(now);
+}
+
+/* ---------- Filmmaterial: das Korn wird aus Kennwerten nachgebaut, nicht von echtem Film gescannt ---------- */
+const STOCKS = {   // Reihenfolge = Reihenfolge beim Durchschalten mit K, von fein nach grob
+  'vision3-50d':       { name: 'Kodak Vision3 50D (5203)',           amt: .017, size: 1.00, chroma: .50, blur: [.08, .10, .14], base: .40, mid: .60, peak: .42, width: .45 },
+  'vision3-250d':      { name: 'Kodak Vision3 250D (5207)',          amt: .025, size: 1.05, chroma: .55, blur: [.10, .12, .18], base: .35, mid: .70, peak: .40, width: .42 },
+  'vision3-500t':      { name: 'Kodak Vision3 500T (5219)',          amt: .030, size: 1.15, chroma: .55, blur: [.10, .12, .20], base: .35, mid: .75, peak: .38, width: .42 },
+  'vision3-500t-16mm': { name: 'Vision3 500T (7219) auf 16 mm',      amt: .031, size: 1.55, chroma: .50, blur: [.14, .16, .24], base: .40, mid: .65, peak: .38, width: .45 },
+  'tri-x':             { name: 'Kodak Tri-X 400 (S/W)',              amt: .036, size: 1.25, chroma: 0,   blur: [.14, .14, .14], base: .45, mid: .55, peak: .45, width: .50 },
+  'hp5':               { name: 'Ilford HP5 Plus 400 (S/W)',          amt: .031, size: 1.15, chroma: 0,   blur: [.16, .16, .16], base: .45, mid: .50, peak: .45, width: .50 },
+  'super8':            { name: 'Super 8, Vision3 500T (7219)',       amt: .040, size: 1.90, chroma: .55, blur: [.18, .20, .28], base: .50, mid: .45, peak: .40, width: .50 }
+};
+const STOCK_IDS = Object.keys(STOCKS).concat('aus');
+let stock = null, grainTex = null, grainStep = -1, grainX = 0, grainY = 0;
+function makeGrainTex(st) {
+  const N = 512, M = N * N, gauss = () => (Math.random() + Math.random() + Math.random() + Math.random() - 2) * 1.7320508;
+  const blur = (a, k) => {   // leichte Verklumpung, damit es nach Körnern aussieht und nicht nach Pixelrauschen
+    const tmp = new Float32Array(M);
+    for (let it = 0; it < 2; it++) {
+      for (let y = 0; y < N; y++) { const row = y * N; for (let x = 0; x < N; x++) tmp[row + x] = a[row + x] * (1 - 2 * k) + (a[row + ((x + N - 1) & 511)] + a[row + ((x + 1) & 511)]) * k; }
+      for (let y = 0; y < N; y++) { const row = y * N, up = ((y + N - 1) & 511) * N, dn = ((y + 1) & 511) * N; for (let x = 0; x < N; x++) a[row + x] = tmp[row + x] * (1 - 2 * k) + (tmp[up + x] + tmp[dn + x]) * k; }
+    }
+    let m = 0, v = 0; for (let i = 0; i < M; i++) m += a[i]; m /= M;
+    for (let i = 0; i < M; i++) { const d = a[i] - m; v += d * d; }
+    const sc = 1 / Math.sqrt(v / M); for (let i = 0; i < M; i++) a[i] = (a[i] - m) * sc;
+  };
+  const ch = [0, 1, 2, 3].map(() => { const a = new Float32Array(M); for (let i = 0; i < M; i++) a[i] = gauss(); return a; });
+  blur(ch[0], (st.blur[0] + st.blur[1] + st.blur[2]) / 3);
+  for (let c = 1; c < 4; c++) blur(ch[c], st.blur[c - 1]);
+  const data = new Uint8Array(M * 4), lum = Math.sqrt(1 - st.chroma), col = Math.sqrt(st.chroma);
+  for (let i = 0; i < M; i++) {
+    for (let c = 0; c < 3; c++) data[i * 4 + c] = clamp(127.5 + (lum * ch[0][i] + col * ch[c + 1][i]) * 43.35, 0, 255);   // Wertebereich 0.5 plus 0.17 pro Standardabweichung
+    data[i * 4 + 3] = 255;
+  }
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, N, N, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+  return t;
+}
+function setStock(id) {
+  if (id === true) id = 'vision3-500t'; else if (!id) id = 'aus';
+  if (id !== 'aus' && !STOCKS[id]) id = 'vision3-500t';
+  CFG.KORN = id;
+  if (grainTex) { gl.deleteTexture(grainTex); grainTex = null; }
+  stock = id === 'aus' ? null : STOCKS[id];
+  if (stock) grainTex = makeGrainTex(stock);
+}
+setStock(CFG.KORN);
+let caLast = CFG.CHROMA_AB > 0 ? CFG.CHROMA_AB : 1;
+if (!['loop', 'stop', 'endbild'].includes(CFG.ENDE)) CFG.ENDE = 'loop';
+CFG.GLANZ = CFG.GLANZ === true ? .4 : clamp(Number(CFG.GLANZ) || 0, 0, 1);
+let glanzLast = CFG.GLANZ > 0 ? CFG.GLANZ : .4;
+function toggleGlanz() {
+  if (CFG.GLANZ > 0) { glanzLast = CFG.GLANZ; CFG.GLANZ = 0; } else CFG.GLANZ = glanzLast;
+  flash(CFG.GLANZ > 0 ? `Glanz an, Stärke ${CFG.GLANZ}` : 'Glanz aus');
+}
+
+/* ---------- Luftstoss ---------- */
+const gusts = new Float32Array(12); let gustI = 0;   // die letzten drei Luftstösse für den Staub
+let lastGust = -1e9;
+function addGust(x, y, s) {
+  const now = nowMs() / 1000;
+  if (now - lastGust < 1.8) return;   // beim schnellen Blättern keine Dauerbewegung im Staub
+  lastGust = now; gusts.set([x, y, now, s], gustI * 4); gustI = (gustI + 1) % 3;
+}
+function blast(P) {
+  const k = CFG.LUFTSTOSS_STAERKE, R = H * .32, maxShift = H * .014 * k, c = 6;
+  for (const q of pile) {
+    if (q === P) continue;
+    const dx = q.x - P.x, dy = q.y - P.y, d = Math.hypot(dx, dy);
+    if (d >= R) continue;
+    const f = Math.pow(1 - d / R, 2), a = rnd(0, 6.283);
+    const ux = d > 1 ? dx / d : Math.cos(a), uy = d > 1 ? dy / d : Math.sin(a);
+    q.vx += ux * maxShift * c * f; q.vy += uy * maxShift * c * f;
+    q.vr += (Math.random() < .5 ? -1 : 1) * rnd(.5, 2) * k * f * c;
+  }
+}
+function updateBlast(dt) {
+  const damp = Math.exp(-6 * dt); let any = false;
+  for (const q of pile) {
+    if (!q.vx && !q.vy && !q.vr) continue;
+    q.x += q.vx * dt; q.y += q.vy * dt; q.rot += q.vr * dt;
+    q.vx *= damp; q.vy *= damp; q.vr *= damp;
+    if (Math.abs(q.vx) + Math.abs(q.vy) + Math.abs(q.vr) < .25) q.vx = q.vy = q.vr = 0;
+    any = true;
+  }
+  if (any) pileDirty = true;
+}
+
+/* ====================================================================
+   Fotos laden
+   ==================================================================== */
+async function decode(item, wantHero) {
+  let full;
+  try { full = await createImageBitmap(item.file, { premultiplyAlpha: 'premultiply' }); } catch (e) { return null; }
+  const nw = full.width, nh = full.height, long = Math.max(nw, nh);
+  const P = {
+    name: item.name, file: item.file, nw, nh, ar: nw / nh, texTable: null, texHero: null, opaque: !/\.png$/i.test(item.name),
+    x: 0, y: 0, rot: 0, w: 0, h: 0, vx: 0, vy: 0, vr: 0, ageB: 1
+  };
+  const scaled = async L => {
+    if (long <= L) return full;
+    const s = L / long;
+    return createImageBitmap(full, { resizeWidth: Math.max(1, Math.round(nw * s)), resizeHeight: Math.max(1, Math.round(nh * s)), resizeQuality: 'high', premultiplyAlpha: 'premultiply' });
+  };
+  try {
+    const tb = await scaled(CFG.TEX_TISCH); P.texTable = upload(tb); if (tb !== full) tb.close();
+    if (wantHero) { const hb = await scaled(CFG.TEX_GROSS); P.texHero = upload(hb); if (hb !== full) hb.close(); }
+  } catch (e) { full.close(); disposeP(P); return null; }
+  full.close();
+  return P;
+}
+function disposeP(P) { freeTex(P.texTable); freeTex(P.texHero); P.texTable = P.texHero = null; }
+function setPhotoSize(P, long) {
+  P.w = P.ar >= 1 ? long : long * P.ar; P.h = P.ar >= 1 ? long / P.ar : long;
+}
+const cache = new Map();
+function prefetch(i) { const it = seq[i]; if (it && !cache.has(it.name)) cache.set(it.name, decode(it, true)); }
+function take(it, fast) {
+  if (cache.has(it.name)) { const p = cache.get(it.name); cache.delete(it.name); return p; }
+  return decode(it, !fast);   // beim schnellen Blättern nur die kleine Textur: viel schneller
+}
+async function upgradeHero(h) {   // scharfe Textur nachladen, sobald das Blättern aufhört
+  if (!h || h !== cur || h.P.texHero || !h.P.file) return;
+  try {
+    const full = await createImageBitmap(h.P.file, { premultiplyAlpha: 'premultiply' });
+    const long = Math.max(full.width, full.height), L = CFG.TEX_GROSS, s = L / long;
+    const bmp = long <= L ? full : await createImageBitmap(full, { resizeWidth: Math.max(1, Math.round(full.width * s)), resizeHeight: Math.max(1, Math.round(full.height * s)), resizeQuality: 'high', premultiplyAlpha: 'premultiply' });
+    const tex = upload(bmp); if (bmp !== full) bmp.close(); full.close();
+    if (h !== cur || h.fall) { freeTex(tex); return; }
+    h.P.texHero = tex; h.tex = tex;
+  } catch (e) { /* bleibt bei der kleinen Textur */ }
+}
+function evict(keep) {
+  for (const [k, v] of [...cache]) if (!keep.has(k)) { cache.delete(k); v.then(P => { if (P) disposeP(P); }); }
+}
+function trimPile() {
+  while (pile.length > PILE_MAX) disposeP(pile.shift());
+}
+
+/* ====================================================================
+   Das grosse Foto
+   ==================================================================== */
+function heroBox(P) {
+  const gross = !CFG.TITEL;
+  const sc = Math.min(W * (gross ? .86 : .64) / P.nw, H * (gross ? .88 : .66) / P.nh, 2);
+  return { w: P.nw * sc, h: P.nh * sc, cx: W / 2, cy: H * (gross ? .5 : .46) };
+}
+function layoutHero(h, animate) {
+  const b = heroBox(h.P);
+  cancel(h.lt);
+  if (!animate) { h.w = b.w; h.h = b.h; h.cx = b.cx; h.cy = b.cy; return; }
+  const a = { w: h.w, h: h.h, cx: h.cx, cy: h.cy };
+  h.lt = tween(520, 0, p => {
+    const e = ease.inOutCubic(p);
+    h.w = lerp(a.w, b.w, e); h.h = lerp(a.h, b.h, e); h.cx = lerp(a.cx, b.cx, e); h.cy = lerp(a.cy, b.cy, e);
+  });
+}
+function makeHero(P) {
+  const h = {
+    P, tex: P.texHero || P.texTable, cx: 0, cy: 0, w: 0, h: 0, x: 0, y: 0, r: 0, sc: 1, tx: 0, ty: 0, bA: 0, bB: 0, bDir: 0,
+    sh: SH_HERO.slice(), bright: 1, look: 0, alpha: 1, tw: null, lt: null, settled: false, fall: false, sweepT0: -1e9, settledAt: 0
+  };
+  layoutHero(h); return h;
+}
+
+function enter(h, fast) {
+  const side = Math.random() < .5 ? -1 : 1;
+  const sx = side * (W / 2 + h.w * .75 + 60), sy = rnd(-.16, .16) * H;
+  const r0 = side * rnd(14, 28), r1 = rnd(-5, 5), A = .17 * CFG.WOELBUNG_STAERKE * Math.min(h.w, h.h);
+  h.x = sx; h.y = sy; h.r = r0; h.wakeOn = !fast;
+  if (!fast) h.sweepT0 = nowMs();   // Lichtstreifen startet mit dem Einflug
+  h.tw = tween(fast ? 450 : 1250, 0, p => {
+    const e = ease.outQuart(p), sp = Math.pow(1 - p, 3);   // sp: Geschwindigkeit, biegt das Papier
+    h.x = lerp(sx, 0, e); h.y = lerp(sy, 0, e); h.r = lerp(r0, r1, e);
+    if (CFG.WOELBUNG && !fast) {
+      const w = Math.pow(1 - p, 1.6);   // klingt langsamer ab als das Tempo, bleibt also länger sichtbar
+      const flut = .9 * Math.sin(p * 20) * p * (1 - p) * (1 - p);   // federt kurz nach und wird dann glatt
+      h.bA = A * (w + flut); h.bB = A * .5 * w * side; h.bDir = -h.r * RAD;
+      h.tx = -.2 * w; h.ty = -side * .4 * w;
+    }
+  }, () => {
+    h.x = h.y = 0; h.bA = h.bB = h.tx = h.ty = 0; h.settled = true; h.settledAt = nowMs(); if (!fast) showTitle(h);
+  });
+}
+
+const tableRot = () => Math.random() < .06 ? rnd(-85, 85) : rnd(-24, 24);
+function tableTarget(h) {
+  const long = H * rnd(.27, .36), sc = long / Math.max(h.w, h.h);
+  return { tx: rnd(-.02, 1.02) * W, ty: rnd(-.03, 1.03) * H, sc, r: tableRot() };
+}
+
+function fall(h, fast) {
+  cancel(h.tw); cancel(h.lt); h.settled = false; h.fall = true; hideTitle(); fallers.push(h);
+  let offen = fallers.filter(x => !x.landed);   // zu viele Fotos gleichzeitig im Fall: ältestes landet sofort
+  while (offen.length > 5) { const o = offen.shift(); cancel(o.tw); o.land(); }
+  const T = tableTarget(h), P = h.P;
+  const s0 = { x: h.x, y: h.y, r: h.r, sc: h.sc, tx: h.tx, ty: h.ty, bA: h.bA, bB: h.bB, sh: h.sh.slice() };
+  const ex = T.tx - h.cx, ey = T.ty - h.cy, size = Math.min(h.w, h.h), dir = rnd(0, Math.PI);
+  h.bDir = dir;
+  const land = () => {
+    if (h.landed) return; h.landed = true;
+      P.x = T.tx; P.y = T.ty; P.rot = T.r; setPhotoSize(P, Math.max(h.w, h.h) * T.sc);
+      P.vx = P.vy = P.vr = 0;
+      pile.push(P); trimPile();
+      if (CFG.LUFTSTOSS && !fast) blast(P);
+      if (!fast) addGust(T.tx, T.ty, 1);
+      pileDirty = true;
+      h.bA = h.bB = h.tx = h.ty = 0; h.r = T.r; h.x = T.tx - h.cx; h.y = T.ty - h.cy; h.sc = T.sc;
+      tween(fast ? 150 : 300, 0, p => { h.alpha = 1 - p; }, () => {
+        const i = fallers.indexOf(h); if (i >= 0) fallers.splice(i, 1);
+        freeTex(P.texHero); P.texHero = null;
+      });
+  };
+  h.land = land;
+  h.tw = tween(fast ? 380 : 850, 0, p => {
+    const e = ease.inOutCubic(p), q = ease.inCubic(p);
+    h.x = lerp(s0.x, ex, e); h.y = lerp(s0.y, ey, e); h.r = lerp(s0.r, T.r, e);
+    h.sc = lerp(s0.sc, T.sc, e) + .045 * Math.sin(Math.PI * Math.min(1, p * 2.2)) * (1 - p);
+    h.tx = lerp(s0.tx, 0, e) + Math.sin(Math.PI * p) * .26;
+    h.ty = lerp(s0.ty, 0, e);
+    if (CFG.WOELBUNG && !fast) { h.bA = lerp(s0.bA, 0, e) + Math.sin(Math.PI * p) * .07 * CFG.WOELBUNG_STAERKE * size * (1 - p); h.bB = lerp(s0.bB, 0, e); }
+    h.sh = SH_HERO.map((v, i) => lerp(s0.sh[i], SH_TISCH[i], q));
+    h.look = e;   // Abdunkeln und Tiefenschärfe des Landeplatzes schon im Fall
+  }, land);
+}
+
+/* ---------- Beschriftung ---------- */
+function nice(name) {
+  let b = name.split('/').pop().replace(/\.[^.]+$/, '').replace(/_+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!/[A-Za-zÄÖÜäöüß]{3,}/.test(b)) return '';
+  if (/^(img|dsc|dscn|scan|foto|bild|image|pic|photo)?\s*[-\d\s]*$/i.test(b)) return '';
+  return b;
+}
+const titel = $('titel');
+function placeTitle(h) { titel.style.top = Math.min(h.cy + h.h / 2 + 22, H - 70) + 'px'; }
+function showTitle(h) {
+  if (!CFG.TITEL) return;
+  const t = nice(h.P.name); if (!t) return;
+  if (video.on) {   // im Video liegt der Text im Bild statt darüber
+    const px = clamp(.028 * Math.min(W, H), 20, 38), L = textLayer(t, px, 1.25, 10, 2, .8, W * .9);
+    showLayer('tit', L, W / 2, Math.min(h.cy + h.h / 2 + 22, H - 70) + L.body / 2, rnd(-1.6, 1.6), 700, .95);
+    return;
+  }
+  titel.textContent = t; titel.style.transform = `rotate(${rnd(-1.6, 1.6)}deg)`;
+  placeTitle(h); titel.classList.add('sichtbar');
+}
+function hideTitle() { titel.classList.remove('sichtbar'); hideLayer('tit', 250); }
+
+/* ---------- Text im Bild (nur beim Videoexport, sonst liegt der Text als HTML über dem Bild) ---------- */
+const layers = { tit: null, fin: null };
+let schriftName = '';
+function textLayer(text, px, lh, blur, dy, shAlpha, maxW) {
+  if (!schriftName) schriftName = getComputedStyle(document.documentElement).getPropertyValue('--schrift').trim() || 'cursive';
+  const k = dpr, c = document.createElement('canvas'), o = c.getContext('2d');
+  const font = `400 ${px * k}px ${schriftName}`;
+  o.font = font;
+  const lines = []; let line = '';
+  for (const w of String(text).split(/\s+/).filter(Boolean)) {
+    const t = line ? line + ' ' + w : w;
+    if (line && o.measureText(t).width > maxW * k) { lines.push(line); line = w; } else line = t;
+  }
+  if (line) lines.push(line);
+  const lineH = px * lh * k, pad = Math.ceil((blur * 1.6 + dy + 4) * k), wMax = Math.max(1, ...lines.map(l => o.measureText(l).width));
+  c.width = Math.ceil(wMax + 2 * pad); c.height = Math.ceil(lines.length * lineH + 2 * pad);
+  o.font = font; o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillStyle = '#ece5d3';
+  o.shadowColor = `rgba(0,0,0,${shAlpha})`; o.shadowBlur = blur * k; o.shadowOffsetY = dy * k;
+  lines.forEach((l, i) => o.fillText(l, c.width / 2, pad + (i + .5) * lineH));
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  const tex = upload(c);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  return { tex, w: c.width / k, h: c.height / k, body: lines.length * px * lh };
+}
+function freeLayer(key) { const l = layers[key]; if (l) { cancel(l.tw); freeTex(l.L.tex); layers[key] = null; } }
+function showLayer(key, L, cx, cy, rot, fadeMs, maxA) {
+  freeLayer(key);
+  const l = layers[key] = { L, cx, cy, rot, a: 0, tw: null };
+  l.tw = tween(fadeMs, 0, p => { l.a = maxA * ease.inOutCubic(p); });
+}
+function hideLayer(key, fadeMs) {
+  const l = layers[key]; if (!l) return;
+  cancel(l.tw); const a0 = l.a;
+  l.tw = tween(fadeMs, 0, p => { l.a = a0 * (1 - p); }, () => { if (layers[key] === l) freeLayer(key); });
+}
+let blackTex = null;
+function drawVideoOverlays(now) {   // Titel, Schriftzug und Ein und Ausblenden schwarz, über Korn und Farbsaum
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  S.tx = S.ty = S.bA = S.bB = S.bDir = 0; S.bright = 1; S.look = 0; S.lit = 0; S.spec = 0; S.sweepAmt = 0; S.sweep = -9; S.grid = false;
+  for (const key of ['tit', 'fin']) {
+    const l = layers[key]; if (!l || l.a < .002) continue;
+    S.x = l.cx; S.y = l.cy; S.w = l.L.w; S.h = l.L.h; S.rot = l.rot * RAD; S.alpha = l.a;
+    drawPhoto(l.L.tex, S);
+  }
+  const a = Math.max(clamp((now - video.contentEnd) / VIDEO_AUSBLENDEN, 0, 1), 1 - clamp(now / 800, 0, 1));
+  if (a > .002 && blackTex) { S.x = W / 2; S.y = H / 2; S.w = W + 8; S.h = H + 8; S.rot = 0; S.alpha = a; drawPhoto(blackTex, S); }
+}
+const VIDEO_AUSBLENDEN = 1200;
+
+/* ====================================================================
+   Ablauf
+   ==================================================================== */
+function order(list, m) {
+  if (m === 'zufall') return shuffle(list.slice());
+  if (m === 'datum') return list.slice().sort((a, b) => a.mtime - b.mtime || natural(a.name, b.name));
+  return list.slice().sort((a, b) => natural(a.name, b.name));
+}
+function updateCounter() { $('zaehler').textContent = `${idx + 1} / ${seq.length}`; }
+
+let lastNav = 0, upgradeT = 0, failStreak = 0;
+let pending = 0;   // laufende go() Aufrufe: der Videoexport wartet, bis das Foto da ist
+async function go(i, dir, user) { pending++; try { return await goInner(i, dir, user); } finally { pending--; } }
+async function goInner(i, dir, user) {
+  const my = ++token; unlater(timer); unlater(upgradeT); idx = i;
+  const t = nowMs(), fast = !!user && t - lastNav < 1000;   // Nutzer blättert schnell: Effekte aus
+  lastNav = t;
+  const P = await take(seq[i], fast);
+  if (my !== token) { if (P) disposeP(P); return; }
+  if (!P) {   // defekte Datei ueberspringen
+    if (++failStreak > seq.length + 1) { failStreak = 0; flash('Keine lesbaren Fotos gefunden.', 6000); return; }
+    if (dir > 0) return i + 1 < seq.length ? go(i + 1, 1, user) : ende(user);
+    return i > 0 ? go(i - 1, -1, user) : go(i + 1, 1, user);
+  }
+  failStreak = 0;
+  const prev = cur;
+  cur = makeHero(P); enter(cur, fast);
+  if (prev) fall(prev, fast);
+  if (!P.texHero) upgradeT = later(() => upgradeHero(cur), 700);
+  updateCounter();
+  for (let k = 1; k <= 3; k++) prefetch(i + k);
+  evict(new Set([1, 2, 3].map(k => seq[i + k] && seq[i + k].name)));
+  if (playing) timer = later(next, CFG.INTERVAL);
+}
+function next(user) {
+  if (finaleOn) return;
+  if (idx + 1 >= seq.length) return ende(user === true);
+  go(idx + 1, 1, user === true);
+}
+function ende(user) {   // nach dem letzten Foto
+  if (CFG.ENDE === 'endbild') return runFinale();
+  if (video.on) { markEnd(nowMs() + 600); return; }   // Video ohne Endbild: kurz nach dem letzten Foto Schluss
+  if (CFG.ENDE === 'stop') { unlater(timer); flash('Ende der Show. Pfeil links geht zurück, R startet neu.', 6000); return; }
+  seq = order(baseItems, mode); idx = -1;   // Loop: von vorn, bei zufälliger Reihenfolge neu gemischt
+  for (const [k, v] of [...cache]) { cache.delete(k); v.then(P => { if (P) disposeP(P); }); }
+  for (let k = 0; k < 3; k++) prefetch(k);
+  go(0, 1, user);
+}
+function prev() { if (!finaleOn && idx > 0) go(idx - 1, -1, true); }
+
+/* ---------- Finale: Fotos fliegen aus dem Haufen zur Form zusammen ---------- */
+async function runFinale() {
+  if (finaleOn) return;
+  finaleOn = true; token++; unlater(timer);
+  if (cur) { fall(cur); cur = null; }
+  $('zaehler').style.opacity = 0;
+  await wait(1100);
+  if (!finaleOn) return;
+  const d0 = dim; tween(2400, 0, p => { dim = lerp(d0, .62, ease.inOutCubic(p)); });
+  await wait(600);
+  if (!finaleOn) return;
+  finaleSprites = buildFinale();
+  const total = Math.max(...finaleSprites.map(s => s.delay + s.dur)) + 200, t0 = nowMs();
+  finaleT0 = t0; finaleTotal = total;
+  if (video.on) markEnd(t0 + total + (CFG.FINALE.TEXT ? 1100 : 200) + video.hold);   // Schriftzug eingeblendet, dann kurz stehen lassen
+  later(() => {
+    if (!finaleOn) return;
+    const text = CFG.FINALE.TEXT || '';
+    if (video.on) {
+      if (!text) return;
+      const px = clamp(.054 * Math.min(W, H), 28, 76), L = textLayer(text, px, 1.15, 16, 3, .85, W * .88);
+      showLayer('fin', L, W / 2, H * .94 - L.body / 2, 0, 2000, 1);
+      return;
+    }
+    $('finale').textContent = text; $('finale').classList.add('sichtbar');
+  }, total - 900);
+}
+let finaleT0 = 0, finaleTotal = 0;
+
+function drawFinaleSprites(now) {
+  const el = now - finaleT0;
+  S.tx = S.ty = S.bA = S.bB = S.bDir = 0; S.lit = 0; S.spec = 0; S.sweepAmt = 0; S.sweep = -9; S.grid = false; S.alpha = 1;
+  const sh = [3, 5, 4, .6];
+  for (const s of finaleSprites) {
+    if (el < s.delay) continue;
+    const p = clamp((el - s.delay) / s.dur, 0, 1), e = ease.inOutCubic(p);
+    const arc = Math.sin(Math.PI * e) * s.arc, L = lerp(s.L0, s.L1, e), P = s.P;
+    S.x = lerp(s.sx, s.tx, e) + s.nx * arc; S.y = lerp(s.sy, s.ty, e) + s.ny * arc;
+    S.w = P.ar >= 1 ? L : L * P.ar; S.h = P.ar >= 1 ? L / P.ar : L;
+    S.rot = lerp(s.r0, s.r1, e) * RAD;
+    S.look = 1 - e; S.bright = lerp(P.ageB * (1 - .62), 1, Math.min(1, e * 2));
+    drawShadow(P.texTable, S, sh); drawPhoto(P.texTable, S);
+  }
+}
+
+function buildFinale() {
+  const off = document.createElement('canvas'); off.width = W; off.height = H;
+  const o = off.getContext('2d', { willReadFrequently: true });
+  o.fillStyle = o.strokeStyle = '#fff'; o.lineJoin = 'round';
+  const form = CFG.FINALE.FORM, cy0 = H * .45;
+  if (form === 'herz') {
+    const sc = Math.min(H * .62 / 29, W * .55 / 32);
+    o.beginPath();
+    for (let a = 0; a <= Math.PI * 2 + .01; a += .02) {
+      const x = 16 * Math.pow(Math.sin(a), 3);
+      const y = 13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a);
+      o.lineTo(W / 2 + x * sc, cy0 - (y + 2.5) * sc);
+    }
+    o.closePath(); o.fill();
+  } else if (form === 'kreis') {
+    o.beginPath(); o.arc(W / 2, cy0, Math.min(H * .33, W * .3), 0, Math.PI * 2); o.fill();
+  } else {
+    const zeilen = String(CFG.FINALE.MOTIV || '80').split('\n');
+    const face = px => `900 ${px}px "Arial Black","Segoe UI Black",Impact,sans-serif`;
+    o.font = face(100);
+    const breit = Math.max(...zeilen.map(z => o.measureText(z).width));
+    const hoch = .74 + (zeilen.length - 1) * .95;
+    const fs = Math.min(100 * (W * .7) / breit, (H * .66) / hoch);
+    o.font = face(fs); o.textAlign = 'center'; o.lineWidth = fs * .035;
+    const oben = cy0 - hoch * fs / 2;
+    zeilen.forEach((z, i) => { const y = oben + .74 * fs + i * .95 * fs; o.fillText(z, W / 2, y); o.strokeText(z, W / 2, y); });
+  }
+  const data = o.getImageData(0, 0, W, H).data;
+  const inside = (x, y) => x >= 0 && y >= 0 && x < W && y < H && data[((y | 0) * W + (x | 0)) * 4 + 3] > 128;
+  let area = 0;
+  for (let y = 0; y < H; y += 3) for (let x = 0; x < W; x += 3) if (inside(x, y)) area += 9;
+  const list = pile.filter(p => p.texTable);
+  const step = Math.sqrt(area / clamp(list.length, 150, 200));
+  const pts = [];
+  for (let j = 0, y = step * .45; y < H; j++, y += step * .9) {
+    for (let x = (j % 2 ? step / 2 : 0) + step / 2; x < W; x += step) {
+      const px = x + rnd(-.25, .25) * step, py = y + rnd(-.25, .25) * step;
+      if (inside(px, py)) pts.push([px, py]);
+    }
+  }
+  shuffle(pts); if (pts.length > 320) pts.length = 320;
+  const src = []; while (src.length < pts.length) src.push(...shuffle(list.slice()));
+  return pts.map((pt, i) => {
+    const P = src[i], dx = pt[0] - P.x, dy = pt[1] - P.y, d = Math.hypot(dx, dy) || 1;
+    return {
+      P, sx: P.x, sy: P.y, tx: pt[0], ty: pt[1], nx: dy / d, ny: -dx / d, arc: rnd(-.15, .15) * d,
+      L0: Math.max(P.w, P.h), L1: step * 1.3 * rnd(.9, 1.1), r0: P.rot, r1: rnd(-12, 12),
+      delay: rnd(0, 2200), dur: rnd(1700, 2300)
+    };
+  });
+}
+
+function resetFinale() {
+  finaleOn = false; finaleSprites = null;
+  const d0 = dim; tween(600, 0, p => { dim = lerp(d0, 0, p); });
+  $('finale').classList.remove('sichtbar'); $('zaehler').style.opacity = '';
+  freeLayer('fin');
+}
+function previewFinale() { if (video.on) return; if (finaleOn) resetFinale(); runFinale(); }   // Taste E und Knopf in der Hilfe
+function restart() {
+  token++; unlater(timer); resetFinale();
+  idx = -1;
+  for (const [k, v] of [...cache]) { cache.delete(k); v.then(P => { if (P) disposeP(P); }); }
+  seq = order(baseItems, mode);
+  for (let k = 0; k < 3; k++) prefetch(k);
+  playing = true; next();
+}
+
+/* ====================================================================
+   Bedienung
+   ==================================================================== */
+let hinweisT;
+function flash(text, ms = 2200) {
+  if ($('hilfe').classList.contains('offen')) { hilfeStand(); baueSetup(); }
+  const h = $('hinweis'); h.textContent = text; h.classList.add('sichtbar');
+  clearTimeout(hinweisT); hinweisT = setTimeout(() => h.classList.remove('sichtbar'), ms);
+}
+const DOKU = [
+  ['REIHENFOLGE', '"zufall", "name" oder "datum": womit die Show startet'],
+  ['TITEL', 'Beschriftung aus dem Dateinamen ein oder aus'],
+  ['TIEFENSCHAERFE', 'Tischrand weich, Mitte scharf'],
+  ['GLANZ', 'Stärke des Glanzes (Lichtstreifen und Glanzpunkte), 0.0 bis 1.0, 0 ist aus'],
+  ['STAUB', 'Staub im Lichtkegel'],
+  ['BOKEH', 'Große, unscharfe Lichter im Vordergrund des Staubs'],
+  ['LICHTKEGEL_WANDERT', 'Lichtkegel schwenkt langsam und leuchtet den Haufen stellenweise an'],
+  ['STAUB_MITZUG', 'Das einfliegende Foto zieht den Staub ein Stück mit'],
+  ['KORN', 'Filmmaterial für das Korn, von fein nach grob: "vision3-50d", "vision3-250d", "vision3-500t", "vision3-500t-16mm", "tri-x", "hp5", "super8" oder "aus"'],
+  ['KORN_STAERKE', 'Stärke des Korns: 1 normal, 0.5 dezent, 2 deutlich'],
+  ['CHROMA_AB', 'Farbsaum zum Bildrand hin, 1 normal, 0 aus'],
+  ['WOELBUNG', 'Das einfliegende Foto biegt sich im Flug'],
+  ['WOELBUNG_STAERKE', 'Stärke der Biegung: 1 ist normal, 1.5 anderthalbfach, 0.5 dezent'],
+  ['LUFTSTOSS', 'Fotos in der Nähe rutschen beim Aufkommen leicht weg'],
+  ['LUFTSTOSS_STAERKE', 'Stärke des Luftstoßes, 1 ist leicht, 2 doppelt so stark'],
+  ['START_ANZAHL', 'Fotos, die beim Start schon auf dem Tisch liegen. Weniger lädt schneller'],
+  ['START_AUSSCHLIESSEN', 'true: Startfotos werden später nicht mehr groß gezeigt'],
+  ['INTERVAL', 'Zeit pro Foto in Millisekunden, 5000 sind 5 Sekunden'],
+  ['ALTERUNG', 'Wie schnell tiefer liegende Fotos dunkler werden, 0 ist aus'],
+  ['TEX_TISCH', 'Texturgröße der Tischfotos, 384 spart Grafikspeicher'],
+  ['TEX_GROSS', 'Texturgröße des großen Fotos, 2048 reicht bis 4K'],
+  ['MAX_DPR', 'Maximale Pixeldichte, 1 ist am schnellsten'],
+  ['AUTO_QUALITAET', 'Senkt die Auflösung selbst, wenn der Rechner nicht mitkommt'],
+  ['ENDE', 'Nach dem letzten Foto: "loop" beginnt von vorn, "stop" bleibt stehen, "endbild" zeigt das Endbild'],
+  ['FINALE.FORM', 'Form am Ende: "text", "herz" oder "kreis"'],
+  ['FINALE.MOTIV', 'Bei "text": was die Fotos schreiben, mehrzeilig mit \\n'],
+  ['FINALE.TEXT', 'Schriftzug unten, "" für keinen']
+];
+const an = v => v ? 'an' : 'aus';
+const EFFEKTE = [   // Taste, Beschreibung, aktueller Stand
+  ['T', 'Titel aus dem Dateinamen ein oder aus', () => an(CFG.TITEL)],
+  ['B', 'Tiefenschärfe: Tischrand weich, Mitte scharf', () => an(CFG.TIEFENSCHAERFE)],
+  ['G', 'Glanz beim Einflug ein oder aus (Stärke 0.0 bis 1.0 in den Einstellungen)', () => CFG.GLANZ > 0 ? 'Stärke ' + CFG.GLANZ : 'aus'],
+  ['D', 'Staub im Lichtkegel ein oder aus', () => an(CFG.STAUB)],
+  ['L', 'Wandernder Lichtkegel ein oder aus (aus: der Kegel bleibt stehen)', () => an(CFG.LICHTKEGEL_WANDERT)],
+  ['K', 'Filmkorn wechseln, von fein nach grob, am Ende „aus“', () => stock ? stock.name : 'aus'],
+  ['C', 'Farbsaum zum Rand (chromatische Aberration) ein oder aus', () => an(CFG.CHROMA_AB > 0)]
+];
+function baueSetup() {
+  const el = $('effektListe'); el.textContent = '';
+  for (const [taste, text, stand] of EFFEKTE) {
+    const dt = document.createElement('dt'), dd = document.createElement('dd'), kb = document.createElement('kbd'), w = document.createElement('span');
+    kb.textContent = taste; dt.appendChild(kb);
+    dd.append(text); w.className = 'wert'; w.textContent = 'Aktuell: ' + stand(); dd.appendChild(w);
+    el.append(dt, dd);
+  }
+  const dl = $('cfgListe'); dl.textContent = '';
+  for (const [name, text] of DOKU) {
+    const v = name.startsWith('FINALE.') ? CFG.FINALE[name.slice(7)] : CFG[name];
+    const dt = document.createElement('dt'), dd = document.createElement('dd'), c = document.createElement('code'), w = document.createElement('span');
+    c.textContent = name; dt.appendChild(c);
+    dd.append(text); w.className = 'wert'; w.textContent = 'Aktuell: ' + JSON.stringify(v); dd.appendChild(w);
+    dl.append(dt, dd);
+  }
+}
+function setTab(name) {
+  document.querySelectorAll('#hilfe .tabs button').forEach(b => b.classList.toggle('aktiv', b.dataset.tab === name));
+  $('paneTasten').classList.toggle('aktiv', name === 'tasten');
+  $('paneEnde').classList.toggle('aktiv', name === 'ende');
+  $('paneVideo').classList.toggle('aktiv', name === 'video');
+  $('paneSetup').classList.toggle('aktiv', name === 'setup');
+  if (name === 'video') videoSync();
+}
+const TABS = ['tasten', 'ende', 'video', 'setup'];
+const PANES = { tasten: 'paneTasten', ende: 'paneEnde', video: 'paneVideo', setup: 'paneSetup' };
+function nextTab() {
+  const cur = TABS.find(t => $(PANES[t]).classList.contains('aktiv'));
+  setTab(TABS[(TABS.indexOf(cur) + 1) % TABS.length]);
+}
+/* Reiter Endbild: Eingaben wirken sofort, gelten aber nur bis zum Neuladen */
+const ENDE_TEXT = { loop: 'Loop', stop: 'Stop', endbild: 'Endbild' };
+function endCode() {
+  $('endCode').textContent = `ENDE: ${JSON.stringify(CFG.ENDE)},\nFINALE: {\n  FORM: ${JSON.stringify(CFG.FINALE.FORM)},\n  MOTIV: ${JSON.stringify(CFG.FINALE.MOTIV)},\n  TEXT: ${JSON.stringify(CFG.FINALE.TEXT)}\n}`;
+}
+function syncEnde() {
+  document.querySelectorAll('input[name=ende]').forEach(r => { r.checked = r.value === CFG.ENDE; });
+  $('endForm').value = CFG.FINALE.FORM; $('endMotiv').value = CFG.FINALE.MOTIV; $('endText').value = CFG.FINALE.TEXT;
+  $('endMotiv').disabled = CFG.FINALE.FORM !== 'text'; endCode();
+}
+document.querySelectorAll('input[name=ende]').forEach(r => r.addEventListener('change', () => {
+  CFG.ENDE = r.value; endCode(); flash('Nach dem letzten Foto: ' + ENDE_TEXT[CFG.ENDE]);
+}));
+$('endForm').addEventListener('change', e => { CFG.FINALE.FORM = e.target.value; $('endMotiv').disabled = e.target.value !== 'text'; endCode(); });
+$('endMotiv').addEventListener('input', e => { CFG.FINALE.MOTIV = e.target.value; endCode(); });
+$('endText').addEventListener('input', e => { CFG.FINALE.TEXT = e.target.value; endCode(); });
+$('endVorschau').addEventListener('click', e => { e.stopPropagation(); toggleHilfe(false); previewFinale(); });
+document.querySelectorAll('#hilfe .tabs button').forEach(b =>
+  b.addEventListener('click', e => { e.stopPropagation(); setTab(b.dataset.tab); b.blur(); }));
+$('hilfe').querySelector('.karte').addEventListener('click', e => e.stopPropagation());
+function hilfeStand() {
+  $('hilfeStand').textContent = `Reihenfolge: ${MODUS_TEXT[mode]}. Tempo: ${CFG.INTERVAL / 1000} Sekunden pro Foto. ${playing ? 'Läuft' : 'Pausiert'}.`;
+}
+function toggleHilfe(an) {
+  const h = $('hilfe'); const auf = an === undefined ? !h.classList.contains('offen') : an;
+  if (auf) { hilfeStand(); baueSetup(); syncEnde(); videoSync(); }
+  h.classList.toggle('offen', auf);
+}
+$('hilfe').addEventListener('click', () => toggleHilfe(false));
+
+function setPlaying(v) {
+  playing = v; unlater(timer);
+  if (playing && !finaleOn && cur) timer = later(next, CFG.INTERVAL / 2);
+  flash(playing ? 'Weiter' : 'Pause');
+}
+function toggleFullscreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+  else document.exitFullscreen?.();
+}
+function toggleMode() {
+  mode = MODI[(MODI.indexOf(mode) + 1) % MODI.length];
+  const rest = order(seq.slice(idx + 1), mode);
+  seq = seq.slice(0, idx + 1).concat(rest);
+  for (const [k, v] of [...cache]) { cache.delete(k); v.then(P => { if (P) disposeP(P); }); }
+  for (let k = 1; k <= 3; k++) prefetch(idx + k);
+  updateCounter(); flash('Reihenfolge: ' + MODUS_TEXT[mode]);
+}
+function toggleTitel() {
+  CFG.TITEL = !CFG.TITEL;
+  if (!CFG.TITEL) hideTitle();
+  if (cur) {
+    layoutHero(cur, true);
+    if (CFG.TITEL) setTimeout(() => { if (cur && cur.settled) showTitle(cur); }, 560);
+  }
+  flash(CFG.TITEL ? 'Titel an' : 'Titel aus');
+}
+const schalter = (key, name) => () => { CFG[key] = !CFG[key]; flash(`${name} ${CFG[key] ? 'an' : 'aus'}`); };
+const toggleBlur = schalter('TIEFENSCHAERFE', 'Tiefenschärfe'), toggleStaub = schalter('STAUB', 'Staub');
+const toggleLicht = schalter('LICHTKEGEL_WANDERT', 'Wandernder Lichtkegel');
+function toggleKorn() {
+  setStock(STOCK_IDS[(STOCK_IDS.indexOf(CFG.KORN) + 1) % STOCK_IDS.length]);
+  flash('Filmkorn: ' + (stock ? stock.name : 'aus'), 2800);
+}
+function toggleChroma() {
+  if (CFG.CHROMA_AB > 0) { caLast = CFG.CHROMA_AB; CFG.CHROMA_AB = 0; } else CFG.CHROMA_AB = caLast;
+  flash('Farbsaum ' + (CFG.CHROMA_AB > 0 ? 'an' : 'aus'));
+}
+
+addEventListener('keydown', e => {
+  if (video.on) { if (e.key === 'Escape') cancelVideo(); return; }   // beim Export gilt nur Esc
+  const tg = e.target;
+  if (tg && /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)) { if (e.key === 'Escape') { tg.blur(); toggleHilfe(false); } return; }   // beim Tippen keine Kürzel
+  const k = e.key;
+  if (k === ' ') { e.preventDefault(); if (!finaleOn) setPlaying(!playing); }
+  else if (k === 'ArrowRight') { e.preventDefault(); if (e.repeat && performance.now() - lastNav < 130) return; next(true); }
+  else if (k === 'ArrowLeft') { e.preventDefault(); if (e.repeat && performance.now() - lastNav < 130) return; prev(); }
+  else if (k === 'ArrowUp') { CFG.INTERVAL = Math.min(20000, CFG.INTERVAL + 1000); flash(`Tempo: ${CFG.INTERVAL / 1000} Sekunden pro Foto`); }
+  else if (k === 'ArrowDown') { CFG.INTERVAL = Math.max(2000, CFG.INTERVAL - 1000); flash(`Tempo: ${CFG.INTERVAL / 1000} Sekunden pro Foto`); }
+  else if (k === 'f' || k === 'F') toggleFullscreen();
+  else if (k === 'm' || k === 'M') toggleMode();
+  else if (k === 't' || k === 'T') toggleTitel();
+  else if (k === 'b' || k === 'B') toggleBlur();
+  else if (k === 'g' || k === 'G') toggleGlanz();
+  else if (k === 'd' || k === 'D') toggleStaub();
+  else if (k === 'k' || k === 'K') toggleKorn();
+  else if (k === 'c' || k === 'C') toggleChroma();
+  else if (k === 'l' || k === 'L') toggleLicht();
+  else if (k === 'r' || k === 'R') restart();
+  else if (k === 'e' || k === 'E') previewFinale();
+  else if (k === 'p' || k === 'P') $('perf').hidden = !$('perf').hidden;
+  else if (k === 'h' || k === 'H') toggleHilfe();
+  else if (k === 'Escape') toggleHilfe(false);
+  else if (k === 'Tab') { e.preventDefault(); if ($('hilfe').classList.contains('offen')) nextTab(); }
+});
+addEventListener('dblclick', e => { if (!(e.target.closest && e.target.closest('#hilfe'))) toggleFullscreen(); });
+let mt; addEventListener('mousemove', () => {
+  document.body.classList.remove('ohne-maus'); clearTimeout(mt);
+  mt = setTimeout(() => document.body.classList.add('ohne-maus'), 2500);
+});
+
+/* ====================================================================
+   Video: die Show wird Bild für Bild berechnet und mit Mediabunny kodiert.
+   Die Bibliothek wird erst beim Klick auf "Video erstellen" geladen.
+   ==================================================================== */
+const MB_URL = 'https://cdn.jsdelivr.net/npm/mediabunny@1.61.3/dist/bundles/mediabunny.min.mjs';
+let MB = null;
+async function ladeMediabunny() {
+  if (MB) return MB;
+  try { MB = await import(MB_URL); }
+  catch (e) { console.error(e); throw new Error('Mediabunny konnte nicht geladen werden. Bitte die Internetverbindung prüfen.'); }
+  return MB;
+}
+const V_RES = { 720: [1280, 720], 1080: [1920, 1080], 2160: [3840, 2160] };
+const V_BIT = { mittel: .07, hoch: .12, sehr: .2 };   // Bit pro Pixel und Bild bei H.264. Filmkorn braucht viel Datenrate
+const V_FAKTOR = { avc: 1, vp9: .8, vp8: 1.3 };
+const V_TON = 192000;
+let music = null;   // { name, buffer }
+
+function videoOpts() {
+  const [w, h] = V_RES[$('vRes').value] || V_RES[1080];
+  return {
+    fmt: $('vFormat').value, w, h, fps: +$('vFps').value || 30, q: $('vQual').value,
+    sec: clamp(Math.round(+$('vSek').value) || 5, 2, 30), order: $('vOrder').value, ende: $('vEnde').value, probe: $('vProbe').checked
+  };
+}
+const bitrateFor = (o, codec) => Math.round(V_BIT[o.q] * o.w * o.h * o.fps * (V_FAKTOR[codec] || 1));
+function fmtZeit(s) {
+  s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = String(s % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${r}` : `${m}:${r}`;
+}
+const fmtGroesse = b => b >= 1e9 ? (b / 1e9).toFixed(1).replace('.', ',') + ' GB' : Math.max(1, Math.round(b / 1e6)) + ' MB';
+function videoInfo() {
+  const o = videoOpts(), n = baseItems.length;
+  if (!n) { $('vInfo').textContent = 'Zuerst Fotos laden.'; return; }
+  let len = n * o.sec + (o.ende === 'endbild' ? 12 : 2);
+  if (o.probe) len = Math.min(len, 21);
+  const bits = bitrateFor(o, o.fmt === 'mp4' ? 'avc' : 'vp9') + (music ? V_TON : 0);
+  $('vInfo').textContent = `${o.probe ? 'Probe' : n + ' Fotos'}, Länge ca. ${fmtZeit(len)}, Datei ca. ${fmtGroesse(bits * len / 8)}`;
+}
+let videoInit = false;
+function videoSync() {   // Vorgaben beim ersten Öffnen aus der laufenden Show übernehmen
+  if (!videoInit) {
+    videoInit = true;
+    $('vSek').value = clamp(Math.round(CFG.INTERVAL / 1000), 2, 30);
+    $('vOrder').value = mode;
+    $('vEnde').value = CFG.ENDE === 'stop' ? 'stop' : 'endbild';
+  }
+  if (!window.VideoEncoder) { vSay('Dieser Browser kann kein Video kodieren. Bitte Chrome oder Edge benutzen.', 'fehler'); $('vStart').disabled = true; }
+  else if (!video.busy) $('vStart').disabled = !baseItems.length;
+  videoInfo();
+}
+function vSay(text, kind) { const m = $('vMsg'); m.textContent = text; m.hidden = !text; m.classList.toggle('fehler', kind === 'fehler'); }
+function pill(text, frac, kind) {
+  const p = $('vpill'); p.hidden = false; p.classList.toggle('fehler', kind === 'fehler');
+  $('vText').textContent = text; if (frac != null) $('vBalken').style.width = (clamp(frac, 0, 1) * 100) + '%';
+}
+function pillTasten(zustand) {   // 'lauf', 'fertig' oder 'ende'
+  $('vAbbruch').hidden = zustand !== 'lauf'; $('vAbbruch').disabled = false;
+  $('vSpeichern').hidden = !(zustand === 'fertig' && video.blob); $('vOk').hidden = zustand === 'lauf';
+}
+function cancelVideo() { if (!video.on || video.cancel) return; video.cancel = true; $('vAbbruch').disabled = true; pill('Wird abgebrochen …'); }
+function saveBlob() {
+  if (!video.blob) return;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(video.blob); a.download = video.blobName; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 120000);
+}
+function markEnd(ms) { video.contentEnd = Math.min(video.contentEnd, ms); }
+
+/* Musik: wird in Sekundenblöcken mit etwas Abstand zum Bild abgegeben, damit der Muxer nicht das ganze Video puffern muss */
+function makeAudioFeeder(buf, src) {
+  const sr = buf.sampleRate, nc = Math.min(2, buf.numberOfChannels), len = buf.length, data = [];
+  for (let c = 0; c < nc; c++) data.push(buf.getChannelData(c));
+  const fadeIn = Math.floor(.5 * sr), fadeOut = Math.floor(2.5 * sr), smooth = x => x * x * (3 - 2 * x);
+  let pos = 0;
+  return async function feed(untilSec, endSec) {   // endSec: Ende des Videos, solange unbekannt Infinity
+    const target = Math.floor(untilSec * sr), e = isFinite(endSec) ? Math.round(endSec * sr) : Infinity;
+    while (pos < target) {
+      const n = Math.min(sr, target - pos), ab = new AudioBuffer({ length: n, numberOfChannels: nc, sampleRate: sr });
+      for (let c = 0; c < nc; c++) {
+        const out = ab.getChannelData(c);
+        for (let i = 0; i < n;) { const from = (pos + i) % len, m = Math.min(n - i, len - from); out.set(data[c].subarray(from, from + m), i); i += m; }
+        for (let g = pos; g < Math.min(pos + n, fadeIn); g++) out[g - pos] *= smooth(g / fadeIn);
+        if (e !== Infinity) for (let g = Math.max(pos, e - fadeOut); g < pos + n; g++) out[g - pos] *= smooth(clamp((e - g) / fadeOut, 0, 1));
+      }
+      await src.add(ab); pos += n;
+    }
+  };
+}
+
+/* Laufende Show beiseite legen und danach wieder aufnehmen */
+function flushCache() { for (const [k, v] of [...cache]) { cache.delete(k); v.then(P => { if (P) disposeP(P); }); } }
+function liveSave() {
+  const s = { W, H, interval: CFG.INTERVAL, ende: CFG.ENDE, pile: pile.splice(0) };
+  token++; unlater(timer); unlater(upgradeT); tweens.clear();
+  if (cur) { disposeP(cur.P); cur = null; }
+  for (const h of fallers) { if (h.landed) { freeTex(h.P.texHero); h.P.texHero = null; } else disposeP(h.P); }
+  fallers.length = 0; flushCache();
+  finaleOn = false; finaleSprites = null; dim = 0; hideTitle(); $('finale').classList.remove('sichtbar');
+  return s;
+}
+function liveRestore(s) {
+  video.on = false; vclock.on = false; vclock.q.length = 0;
+  token++; unlater(timer); unlater(upgradeT); tweens.clear();
+  if (cur) { disposeP(cur.P); cur = null; }
+  for (const h of fallers) disposeP(h.P);
+  fallers.length = 0;
+  for (const p of pile) disposeP(p);
+  pile.length = 0; for (const p of s.pile) pile.push(p);
+  flushCache(); freeLayer('tit'); freeLayer('fin');
+  if (blackTex) { freeTex(blackTex); blackTex = null; }
+  finaleOn = false; finaleSprites = null; dim = 0; wakeHero = null; wake.x = wake.y = 0; gusts.fill(0); lastGust = -1e9;
+  CFG.INTERVAL = s.interval; CFG.ENDE = s.ende;
+  document.body.classList.remove('export');
+  W = s.W; H = s.H; onResize();
+  Object.assign(pool, { cx: W / 2, cy: H * .47, rx: W * .42, ry: H * .52, i: 0 });
+  pileDirty = true;
+  restart();
+}
+
+async function startVideo() {
+  if (video.on || video.busy) return;
+  if (!booted || !baseItems.length) { vSay('Zuerst Fotos laden.', 'fehler'); return; }
+  if (!window.VideoEncoder) { vSay('Dieser Browser kann kein Video kodieren. Bitte Chrome oder Edge benutzen.', 'fehler'); return; }
+  const o = videoOpts(), mp4 = o.fmt === 'mp4', ext = mp4 ? 'mp4' : 'webm', mime = mp4 ? 'video/mp4' : 'video/webm';
+  video.busy = true; video.blob = null; $('vStart').disabled = true; vSay('');
+  let handle = null, writable = null, output = null, live = null, tgt = null, wasEmpty = false, res = null, entered = false, wakeLock = null;
+  try {
+    if (window.showSaveFilePicker) {   // gleich beim Klick, der Dateidialog braucht die Nutzeraktion
+      try {
+        handle = await window.showSaveFilePicker({ suggestedName: 'Fotoabend.' + ext, types: [{ description: mp4 ? 'MP4 Video' : 'WebM Video', accept: { [mime]: ['.' + ext] } }] });
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+        handle = null;
+      }
+    }
+    vSay('Lade Mediabunny …');
+    const mb = await ladeMediabunny();
+    const vcodec = await mb.getFirstEncodableVideoCodec(mp4 ? ['avc', 'vp9'] : ['vp9', 'vp8'], { width: o.w, height: o.h, bitrate: bitrateFor(o, mp4 ? 'avc' : 'vp9'), frameRate: o.fps });
+    if (!vcodec) throw new Error(mp4 ? 'Dieser Browser kann in dieser Auflösung kein H.264 kodieren. Bitte WebM oder eine kleinere Auflösung wählen.' : 'Dieser Browser kann in dieser Auflösung kein WebM kodieren. Bitte Chrome oder Edge benutzen.');
+    let acodec = null;
+    if (music) {
+      acodec = await mb.getFirstEncodableAudioCodec(mp4 ? ['aac', 'opus'] : ['opus', 'vorbis'], { numberOfChannels: Math.min(2, music.buffer.numberOfChannels), sampleRate: music.buffer.sampleRate });
+      if (!acodec) throw new Error('Dieser Browser kann den Ton nicht kodieren. Bitte die Musik entfernen.');
+    }
+    if (handle) { wasEmpty = (await handle.getFile()).size === 0; writable = await handle.createWritable(); tgt = new mb.StreamTarget(writable, { chunked: true }); }
+    else tgt = new mb.BufferTarget();
+    output = new mb.Output({ format: mp4 ? new mb.Mp4OutputFormat() : new mb.WebMOutputFormat(), target: tgt });
+    const vsrc = new mb.CanvasSource(canvas, { codec: vcodec, bitrate: bitrateFor(o, vcodec), keyFrameInterval: 2 });
+    output.addVideoTrack(vsrc, { frameRate: o.fps });
+    let feed = null;
+    if (acodec) { const asrc = new mb.AudioBufferSource({ codec: acodec, bitrate: V_TON }); output.addAudioTrack(asrc); feed = makeAudioFeeder(music.buffer, asrc); }
+
+    /* Show beiseite legen und auf Videogrösse umstellen: feste Höhe 1080, die Pixeldichte folgt der Auflösung */
+    live = liveSave(); entered = true;
+    video.on = true; video.cancel = false; video.contentEnd = o.probe ? 20000 : Infinity; video.hold = 3000; video.dpr = o.h / 1080;
+    vclock.on = true; vclock.t = 0; vclock.q.length = 0;
+    H = 1080; W = Math.round(1080 * o.w / o.h);
+    document.body.classList.add('export'); toggleHilfe(false); pillTasten('lauf'); pill('Der Tisch wird vorbereitet …', 0);
+    setupSize();
+    if (canvas.width !== o.w || canvas.height !== o.h) throw new Error(`Die Bildgröße ${canvas.width} x ${canvas.height} passt nicht zur Auflösung ${o.w} x ${o.h}.`);
+    Object.assign(pool, { cx: W / 2, cy: H * .47, rx: W * .42, ry: H * .52, i: 0 });
+    beam.x = .55; beam.y = .62; wake.x = wake.y = 0; wakeHero = null; dim = 0; blurAmt = CFG.TIEFENSCHAERFE ? 1 : 0; gusts.fill(0); lastGust = -1e9;
+    { const bc = document.createElement('canvas'); bc.width = bc.height = 2; const bx = bc.getContext('2d'); bx.fillStyle = '#000'; bx.fillRect(0, 0, 2, 2); blackTex = upload(bc); }
+
+    const start = shuffle(items.slice()).slice(0, Math.min(CFG.START_ANZAHL, items.length));
+    await seedTable(start, (d, t) => pill(`Der Tisch wird vorbereitet: ${d} von ${t}`, 0));
+    shuffle(pile); pileDirty = true;
+    const sset = new Set(start);
+    let vitems = CFG.START_AUSSCHLIESSEN ? items.filter(it => !sset.has(it)) : items.slice();
+    if (!vitems.length) vitems = items.slice();
+    seq = order(vitems, o.order); idx = -1; playing = true;
+    CFG.INTERVAL = o.sec * 1000; CFG.ENDE = o.ende;
+    for (let k = 0; k < 3; k++) prefetch(k);
+    await output.start();
+    try { wakeLock = await navigator.wakeLock.request('screen'); } catch (e) { /* nicht schlimm */ }
+
+    /* Die Bildschleife: Uhr um ein Bild weiter, fällige Aufgaben ausführen, warten bis das Foto geladen ist, zeichnen, abgeben */
+    const fps = o.fps, dtv = 1000 / fps, wall0 = performance.now();
+    const totalEst = () => isFinite(video.contentEnd) ? video.contentEnd + VIDEO_AUSBLENDEN : seq.length * o.sec * 1000 + (o.ende === 'endbild' ? 12000 : 2000);
+    const endSec = () => isFinite(video.contentEnd) ? (video.contentEnd + VIDEO_AUSBLENDEN) / 1000 : Infinity;
+    let f = 0, uiT = 0;
+    next();
+    for (;;) {
+      if (video.cancel) throw new Error('abbruch');
+      vclock.t = f * dtv;
+      if (runDue()) await yieldTick();
+      for (let n = 0; pending > 0; n++) await (n < 200 ? yieldTick() : sleep(5));   // warten, bis das Foto geladen ist
+      step(vclock.t, 1 / fps);
+      await vsrc.add(f / fps, 1 / fps);   // das Bild wird sofort beim Aufruf aus der Zeichenfläche übernommen
+      f++;
+      if (isFinite(video.contentEnd) && f * dtv >= video.contentEnd + VIDEO_AUSBLENDEN) break;
+      if (f % fps === 0 && !cur && !finaleOn && f > fps * 10) throw new Error('Es konnte kein Foto gelesen werden.');
+      if (feed && f % fps === 0) await feed(f / fps - 3, endSec());
+      const wn = performance.now();
+      if (wn - uiT > 250) {
+        uiT = wn; const tv = f * dtv, frac = tv / totalEst(), el = (wn - wall0) / 1000, rest = el > 4 && frac > .01 ? el * (1 - frac) / frac : 0;
+        pill(`Foto ${Math.min(idx + 1, seq.length)} von ${seq.length}, Video ${fmtZeit(tv / 1000)} von ca. ${fmtZeit(totalEst() / 1000)}${rest ? ', noch ca. ' + fmtZeit(rest) : ''}`, frac);
+        await yieldTick();
+      }
+    }
+    if (feed) await feed(f / fps, f / fps);
+    pill('Die Datei wird abgeschlossen …', 1);
+    await output.finalize(); output = null;
+    let size;
+    if (handle) size = (await handle.getFile()).size;
+    else { video.blob = new Blob([tgt.buffer], { type: mime }); video.blobName = 'Fotoabend.' + ext; size = video.blob.size; }
+    const exot = [mp4 && vcodec !== 'avc' ? 'VP9 statt H.264' : '', mp4 && acodec === 'opus' ? 'Opus statt AAC' : ''].filter(Boolean).join(' und ');
+    res = { text: `Fertig: ${handle ? handle.name : video.blobName}, Länge ${fmtZeit(f / fps)}, ${fmtGroesse(size)}${exot ? `. Dieser Browser nutzt ${exot}, nicht jeder Player spielt das ab. WebM ist dann die sicherere Wahl.` : ''}`, kind: 'fertig' };
+  } catch (e) {
+    if (output) { try { await output.cancel(); } catch (e2) { /* schon geschlossen */ } }
+    if (writable) { try { await writable.abort(); } catch (e2) { /* schon geschlossen */ } }
+    if (handle && wasEmpty) { try { if ((await handle.getFile()).size === 0) await handle.remove(); } catch (e2) { /* leere Datei bleibt */ } }
+    if (e && e.message === 'abbruch') res = { text: 'Abgebrochen. Es wurde nichts gespeichert.', kind: 'ende' };
+    else { console.error(e); res = { text: String((e && e.message) || e), kind: 'fehler' }; }
+  } finally {
+    if (wakeLock) { try { wakeLock.release(); } catch (e) { /* egal */ } }
+    if (live) liveRestore(live);
+    video.busy = false; $('vStart').disabled = false;
+  }
+  if (!res) return;
+  if (entered) { pill(res.text, res.kind === 'fertig' ? 1 : null, res.kind === 'fehler' ? 'fehler' : ''); pillTasten(res.kind === 'fertig' ? 'fertig' : 'ende'); if (res.kind === 'fertig' && video.blob) saveBlob(); }
+  else vSay(res.text, res.kind === 'fehler' ? 'fehler' : '');
+}
+addEventListener('beforeunload', e => { if (video.on) { e.preventDefault(); e.returnValue = ''; } });
+$('vStart').addEventListener('click', e => { e.stopPropagation(); startVideo(); });
+$('vAbbruch').addEventListener('click', cancelVideo);
+$('vOk').addEventListener('click', () => { $('vpill').hidden = true; });
+$('vSpeichern').addEventListener('click', saveBlob);
+for (const id of ['vFormat', 'vRes', 'vFps', 'vQual', 'vSek', 'vOrder', 'vEnde', 'vProbe']) $(id).addEventListener('input', videoInfo);
+$('vMusikBtn').addEventListener('click', e => { e.stopPropagation(); $('vMusikIn').click(); });
+$('vMusikIn').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  $('vMusikName').textContent = 'Lese ' + f.name + ' …';
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 48000 });
+    const buffer = await ctx.decodeAudioData(await f.arrayBuffer()); ctx.close();
+    music = { name: f.name, buffer };
+    $('vMusikName').textContent = `${f.name}, ${fmtZeit(buffer.duration)}`; $('vMusikWeg').hidden = false;
+  } catch (err) { music = null; $('vMusikName').textContent = 'Diese Datei lässt sich nicht lesen.'; $('vMusikWeg').hidden = true; }
+  videoInfo();
+});
+$('vMusikWeg').addEventListener('click', e => { e.stopPropagation(); music = null; $('vMusikName').textContent = 'Keine Musik'; e.target.hidden = true; videoInfo(); });
+$('vMusikIn').addEventListener('click', e => e.stopPropagation());
+
+/* ====================================================================
+   Hauptschleife
+   ==================================================================== */
+let last = performance.now(), fpsN = 0, fpsT = last, fps = 0, qualT = last, qualN = 0, perfT = last;
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (video.on) return;   // beim Export treibt die Videoschleife die Show
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  step(now, dt);
+
+  fpsN++;
+  if (now - fpsT >= 500) {
+    fps = fpsN * 1000 / (now - fpsT); fpsN = 0; fpsT = now;
+    if (!$('perf').hidden) {
+      $('perf').textContent = `${fps.toFixed(0)} fps   Pixel ${canvas.width} x ${canvas.height}\nZeichenaufrufe ${draws}   Tisch ${visCount} von ${pile.length} sichtbar\nTexturen ${texCount}   ca. ${(texBytes / 1048576).toFixed(0)} MB`;
+    }
+    if (CFG.AUTO_QUALITAET && cur && !document.hidden) {   // Auflösung senken, wenn es dauerhaft ruckelt
+      qualN = fps < 45 ? qualN + 1 : 0;
+      if (qualN >= 4 && dprCap > 1.01 && dpr > 1.01) { dprCap = Math.max(1, dpr * .75); qualN = 0; setupSize(); }
+    }
+  }
+}
+
+/* Ein Bild der Show: Zeit weiterschieben, Bewegungen rechnen, zeichnen. Live und beim Videoexport dasselbe. */
+function step(now, dt) {
+  runTweens(now);
+  updateBlast(dt);
+  // weiche Übergänge für Lichtpool und Tiefenschärfe
+  const tgtI = cur ? 1 : 0;
+  pool.i += (tgtI - pool.i) * Math.min(1, dt * 3.2);
+  if (cur) {
+    const k = Math.min(1, dt * 6);
+    pool.cx += (cur.cx - pool.cx) * k; pool.cy += (cur.cy - pool.cy) * k;
+    pool.rx += (cur.w * .65 - pool.rx) * k; pool.ry += (cur.h * .79 - pool.ry) * k;
+  }
+  blurAmt += ((CFG.TIEFENSCHAERFE ? 1 : 0) - blurAmt) * Math.min(1, dt * 5);
+  { // Lichtkegel schwenkt langsam
+    const ts = now / 1000, k = Math.min(1, dt * 2);
+    const bx = CFG.LICHTKEGEL_WANDERT ? .5 + .17 * Math.sin(ts * .09) + .06 * Math.sin(ts * .23 + 1.7) : .55;
+    const by = CFG.LICHTKEGEL_WANDERT ? .55 + .11 * Math.sin(ts * .071 + .8) : .62;
+    beam.x += (bx - beam.x) * k; beam.y += (by - beam.y) * k;
+    // Mitzug: die zurückgelegte Strecke des einfliegenden Fotos wird zum Versatz, der danach ausklingt
+    if (cur !== wakeHero) { wakeHero = cur; wakeLX = cur ? cur.x : 0; wakeLY = cur ? cur.y : 0; }
+    if (cur && CFG.STAUB_MITZUG && cur.wakeOn && !cur.settled) { wake.x += (cur.x - wakeLX) * .07; wake.y += (cur.y - wakeLY) * .07; }
+    if (cur) { wakeLX = cur.x; wakeLY = cur.y; }
+    const dec = Math.exp(-dt * 1.8), m = Math.hypot(wake.x, wake.y), cap = m > 70 ? 70 / m : 1;
+    wake.x *= dec * cap; wake.y *= dec * cap;
+  }
+  draws = 0;
+  if (pileDirty) { renderPile(); pileDirty = false; }
+  drawScreen(now);
+}
+
+/* ====================================================================
+   Start: Fotos über Ordnerauswahl oder Drag and Drop
+   ==================================================================== */
+function toItems(files) {
+  const seen = new Set(), out = [];
+  for (const f of files) {
+    const path = f._pfad || f.webkitRelativePath || f.name;
+    if (!/\.(jpe?g|png)$/i.test(path) || seen.has(path)) continue;
+    seen.add(path); out.push({ name: path, file: f, mtime: f.lastModified || 0 });
+  }
+  return out.sort((a, b) => natural(a.name, b.name));
+}
+async function filesFromDrop(dt) {
+  const entries = [...dt.items].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);   // synchron lesen
+  const out = [];
+  const walk = async (entry, path) => {
+    if (entry.isFile) {
+      const f = await new Promise((res, rej) => entry.file(res, rej)); f._pfad = path + f.name; out.push(f);
+    } else if (entry.isDirectory) {
+      const r = entry.createReader(); let batch;
+      do {
+        batch = await new Promise((res, rej) => r.readEntries(res, rej));
+        for (const e of batch) await walk(e, path + entry.name + '/');
+      } while (batch.length);
+    }
+  };
+  for (const e of entries) await walk(e, '');
+  return out.length ? out : [...dt.files];
+}
+$('btnOrdner').addEventListener('click', () => $('inOrdner').click());
+$('btnDateien').addEventListener('click', () => $('inDateien').click());
+$('inOrdner').addEventListener('change', e => boot([...e.target.files]));
+$('inDateien').addEventListener('change', e => boot([...e.target.files]));
+let booted = false;
+addEventListener('dragover', e => { e.preventDefault(); if (!booted) document.body.classList.add('ziehen'); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('ziehen'); });
+addEventListener('drop', async e => {
+  e.preventDefault(); document.body.classList.remove('ziehen');
+  if (booted) return;
+  boot(await filesFromDrop(e.dataTransfer));
+});
+
+async function seedTable(list, onProgress) {
+  const total = list.length;
+  let n = 0, done = 0;
+  const worker = async () => {
+    while (n < total) {
+      const P = await decode(list[n++], false);
+      if (P) { setPhotoSize(P, H * rnd(.27, .36)); P.x = rnd(-.02, 1.02) * W; P.y = rnd(-.03, 1.03) * H; P.rot = tableRot(); pile.push(P); }
+      onProgress(++done, total);
+    }
+  };
+  await Promise.all(Array.from({ length: 4 }, worker));
+}
+
+async function boot(files) {
+  if (booted) return;
+  items = toItems(files);
+  if (!items.length) {
+    $('meldungText').textContent = 'Keine JPG oder PNG Fotos gefunden';
+    $('meldungSub').textContent = 'Bitte einen Ordner mit Fotos wählen oder auf diese Seite ziehen.';
+    return;
+  }
+  booted = true;
+  $('wahl').hidden = true; $('balken').hidden = false; $('meldungText').textContent = 'Der Tisch wird vorbereitet';
+  const start = shuffle(items.slice()).slice(0, Math.min(CFG.START_ANZAHL, items.length));
+  const bar = document.querySelector('#balken i');
+  await seedTable(start, (done, total) => {
+    bar.style.width = (done / total * 100) + '%';
+    $('meldungSub').textContent = `${done} von ${total} Startfotos, insgesamt ${items.length} Fotos in der Show`;
+  });
+  shuffle(pile);
+  pileDirty = true;
+  const startSet = new Set(start);
+  baseItems = CFG.START_AUSSCHLIESSEN ? items.filter(it => !startSet.has(it)) : items.slice();
+  if (!baseItems.length) baseItems = items.slice();
+  seq = order(baseItems, mode);
+  for (let k = 0; k < 3; k++) prefetch(k);
+  $('meldung').classList.add('weg');
+  try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {}
+  await sleep(700);
+  flash('Taste H zeigt die Bedienung', 6000);
+  next();
+}
+
+setupSize();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
