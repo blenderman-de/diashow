@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "version": "npm run build && git add dist/Diashow.html"
   },
   "devDependencies": {
     "vite": "^8.3.4"
