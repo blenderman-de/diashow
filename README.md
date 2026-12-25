@@ -130,7 +130,7 @@ demo:
     - demo/02.jpg
 ```
 
-The images under `demo` add a **View demo** button to the start page. Link to `#/en/demo` to start it directly. The included `config.yaml` loads sample photos from picsum.photos, so replace them with your own before you go live.
+The images under `demo` add a **View demo** button to the start page. Link to `#/en/demo` to start it directly. Put your own images in `web/demo/` before you build, or list web addresses in `web/config.yaml`: the build downloads those once and stores them with the site. The finished site loads nothing from other servers.
 
 ## Good to know
 
