@@ -22,7 +22,7 @@
 
 Press <kbd>F</kbd> for fullscreen and lean back.
 
-Subfolders are included. The app starts in German: click **EN** in the top corner for English.
+Subfolders are included. The app follows your browser's language: German if it is set to German, English for everyone else. Switch any time with **EN** and **DE**.
 
 ## It feels like paper
 
