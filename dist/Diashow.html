@@ -440,6 +440,8 @@ const TEXTE = {
   'demo.progress': ['{n} of {total} images loaded', '{n} von {total} Bildern geladen'],
   'demo.fail': ['The demo could not be loaded', 'Die Demo konnte nicht geladen werden'],
   'demo.failSub': ['Please check your internet connection and try again.', 'Bitte die Internetverbindung prüfen und es noch einmal versuchen.'],
+  'drop.fail': ['The photos could not be read', 'Die Fotos konnten nicht gelesen werden'],
+  'drop.failSub': ['Please use the "Choose photo folder" button instead.', 'Bitte stattdessen den Knopf „Fotoordner wählen“ benutzen.'],
   'boot.none': ['No JPG or PNG photos found', 'Keine JPG- oder PNG-Fotos gefunden'],
   'boot.noneSub': ['Choose another folder or drop it on this page.', 'Wähle einen anderen Ordner oder ziehe ihn auf diese Seite.'],
   'boot.prep': ['Setting up the table', 'Der Tisch wird vorbereitet'],
@@ -2257,6 +2259,16 @@ function toItems(files) {
   return out.sort((a, b) => natural(a.name, b.name));
 }
 async function filesFromDrop(dt) {
+  const gezogen = [...dt.items].filter(i => i.kind === 'file');
+  if (location.protocol === 'file:' && gezogen[0]?.getAsFileSystemHandle) {   // Chrome verweigert entry.file() auf file://, Handles gehen
+    const out = [];
+    const lies = async (h, path) => {
+      if (h.kind === 'file') { const f = await h.getFile(); f._pfad = path + f.name; out.push(f); }
+      else for await (const kind of h.values()) await lies(kind, path + h.name + '/');
+    };
+    for (const h of await Promise.all(gezogen.map(i => i.getAsFileSystemHandle()))) if (h) await lies(h, '');   // synchron anfordern
+    return out;
+  }
   const entries = [...dt.items].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);   // synchron lesen
   const out = [];
   const walk = async (entry, path) => {
@@ -2308,7 +2320,10 @@ addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classLi
 addEventListener('drop', async e => {
   e.preventDefault(); document.body.classList.remove('ziehen');
   if (booted) return;
-  boot(await filesFromDrop(e.dataTransfer));
+  let files;
+  try { files = await filesFromDrop(e.dataTransfer); }
+  catch (err) { console.error(err); if (!booted) { setT($('meldungText'), 'drop.fail'); setT($('meldungSub'), 'drop.failSub'); } return; }
+  boot(files);
 });
 
 async function seedTable(list, onProgress) {
