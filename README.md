@@ -11,14 +11,14 @@
 </p>
 
 <p align="center">
-  <a href="dist/Diashow.html"><strong>Get Diashow.html</strong></a> (815 kB, that is the whole app)
+  <a href="dist/Diashow.html"><strong>Get Diashow.html</strong></a> (816 kB, that is the whole app)
 </p>
 
 ## Start in three steps
 
 1. Open [`dist/Diashow.html`](dist/Diashow.html) and click GitHub's download button.
 2. Double-click the file. It opens in your browser.
-3. Click **Choose photo folder**.
+3. Drop a folder of photos on the page, or click **Choose photo folder**.
 
 Press <kbd>F</kbd> for fullscreen and lean back.
 
