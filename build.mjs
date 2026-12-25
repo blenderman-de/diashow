@@ -42,10 +42,14 @@ const yaml = await holeLib('YAML_URL', 'js-yaml', 'min.mjs');
 
 await rm(DIST, { recursive: true, force: true });
 
+// Versionsnummer für die Hilfe, einzige Quelle ist package.json ("npm version"); im Dev-Betrieb steht dort "dev"
+const { version } = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
+const basis = ersetze(quelle, '<span id="version">dev</span>', `<span id="version">v${version}</span>`);
+
 // --- Diashow.html: Mediabunny als text/plain einbetten, per Blob-URL importieren; keine config.yaml ---
 if (mb.text.includes('<!--')) throw new Error('Lib enthält "<!--", Einbettung unsicher.');
 const eingebettet = mb.text.replace(/<\/script/gi, '<\\/script');
-let einzel = quelle;
+let einzel = basis;
 einzel = ersetze(einzel, mb.zeile, `const MB_QUELLE = () => document.getElementById('mb-src').textContent;`);
 einzel = ersetze(einzel, 'try { MB = await import(MB_URL); }',
   `try { MB = await import(URL.createObjectURL(new Blob([MB_QUELLE()], { type: 'text/javascript' }))); }`);
@@ -54,7 +58,7 @@ einzel = ersetze(einzel, `const MODUS = 'server';`, `const MODUS = 'offline';`);
 einzel = ersetze(einzel, '</body>', `<script type="text/plain" id="mb-src">${eingebettet}</script>\n</body>`);
 
 // --- index.html: Libs lokal neben der Datei, config.yaml und Demo-Bilder aus server/ ---
-let server = quelle;
+let server = basis;
 server = ersetze(server, mb.zeile, `const MB_URL = './vendor/mediabunny.min.mjs';`);
 server = ersetze(server, yaml.zeile, `const YAML_URL = './vendor/js-yaml.min.mjs';`);
 

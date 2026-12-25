@@ -107,6 +107,8 @@
   #hilfe pre { margin: 8px 0 0; padding: 10px 14px; border-radius: 8px; background: rgba(236, 229, 211, .07); font: 13px/1.5 Consolas, "Courier New", monospace; white-space: pre-wrap; user-select: text; -webkit-user-select: text; }
   #hilfe .stand { margin: 20px 0 0; padding-top: 14px; border-top: 1px solid rgba(236, 229, 211, .18); font-size: 14px; opacity: .7; }
   #hilfe .zu { margin: 8px 0 0; font-size: 13px; opacity: .45; }
+  #hilfe .fuss { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+  #version { white-space: nowrap; }
 
   /* Reiter Video */
   #hilfe .vgitter { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr); gap: 10px 16px; align-items: center; margin-top: 14px; font-size: 15px; }
@@ -283,7 +285,7 @@
     </dl>
     <p class="text" data-i18n="about.mbNote">Mediabunny is used unmodified. The source code of Mediabunny and the license text are freely available at mediabunny.dev and mozilla.org/MPL/2.0. The MPL-2.0 applies to Mediabunny only, not to the rest of the code of this slideshow.</p>
   </div>
-  <p class="zu" data-i18n-html="help.footer">The show keeps running behind this window. To close it, tap next to the window or press <kbd>H</kbd>.</p>
+  <div class="zu fuss"><span data-i18n-html="help.footer">The show keeps running behind this window. To close it, tap next to the window or press <kbd>H</kbd>.</span><span id="version">dev</span></div>
 </div></div>
 
 <div id="meldung">
