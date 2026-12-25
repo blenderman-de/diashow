@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/show.webp" width="880" alt="Photos fly in one after another, bend in flight and land on a table covered with pictures: a vintage car, a red tricycle, a canal in Bruges, a couple on a bench">
+  <img src="docs/show.webp" width="880" alt="Photos fly in one after another, bend in flight and land on a table covered with pictures: a black puppy, a red tricycle, a canal in Bruges, a couple on a bench">
 </p>
 
 <p align="center">
