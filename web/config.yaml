@@ -12,11 +12,11 @@ einstellungen:
   #   TEXT: "Danke fürs Anschauen"
 
 # Fotos für den Knopf "Demo ansehen" auf der Startseite. Ohne Einträge erscheint der Knopf nicht.
-# Erlaubt sind Pfade relativ zu dieser Datei (z. B. demo/01.jpg) und vollständige URLs.
-# Fremde Server müssen Zugriffe von dieser Seite erlauben (CORS).
+# Erlaubt sind Pfade relativ zu dieser Datei (z. B. demo/01.jpg) und vollständige URLs zu JPG oder PNG, eine pro Zeile.
+# Der Build lädt URLs herunter, legt sie in dist/web/demo/ ab und trägt dort die lokalen Pfade ein.
 demo:
   bilder:
-    # Platzhalter von picsum.photos, später durch lokale Bilder in demo/ ersetzen
+    # Beispielfotos von picsum.photos
     - https://fastly.picsum.photos/id/4/5000/3333.jpg?hmac=ghf06FdmgiD0-G4c9DdNM8RnBIN7BO0-ZGEw47khHP4
     - https://fastly.picsum.photos/id/20/3670/2462.jpg?hmac=CmQ0ln-k5ZqkdtLvVO23LjVAEabZQx2wOaT4pyeG10I
     - https://fastly.picsum.photos/id/15/2500/1667.jpg?hmac=Lv03D1Y3AsZ9L2tMMC1KQZekBVaQSDc1waqJ54IHvo4
