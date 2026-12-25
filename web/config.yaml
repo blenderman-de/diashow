@@ -17,17 +17,17 @@ einstellungen:
 demo:
   bilder:
     # Beispielfotos von picsum.photos. Sind es weniger als START_ANZAHL, liegen sie beim Start mehrfach auf dem Tisch
-    - https://picsum.photos/id/4/1600/1067.jpg
-    - https://picsum.photos/id/20/1600/1073.jpg
+    - https://picsum.photos/id/237/1600/958.jpg
+    - https://picsum.photos/id/49/1600/990.jpg
     - https://picsum.photos/id/15/1600/1067.jpg
     - https://picsum.photos/id/27/1600/900.jpg
     - https://picsum.photos/id/29/1600/1068.jpg
-    - https://picsum.photos/id/30/1280/901.jpg
+    - https://picsum.photos/id/401/1600/1067.jpg
     - https://picsum.photos/id/54/1600/1067.jpg
     - https://picsum.photos/id/59/1600/1060.jpg
     - https://picsum.photos/id/57/1200/1600.jpg
-    - https://picsum.photos/id/42/1600/1067.jpg
-    - https://picsum.photos/id/111/1600/966.jpg
+    - https://picsum.photos/id/314/1600/1067.jpg
+    - https://picsum.photos/id/219/1600/1067.jpg
     - https://picsum.photos/id/129/1600/1060.jpg
     - https://picsum.photos/id/133/1600/1067.jpg
     - https://picsum.photos/id/146/1600/1067.jpg
