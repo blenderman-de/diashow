@@ -1,6 +1,6 @@
 // Baut aus src/index.html zwei Varianten nach dist/:
 //   Diashow.html  Einzeldatei, Mediabunny eingebettet, ohne Konfigurationsdatei (file:// und offline)
-//   index.html    + vendor/ und server/ (config.yaml, Demo-Bilder) für einen Webserver
+//   web/          index.html, vendor/ und der Inhalt von web/ (config.yaml, Demo-Bilder) für einen Webserver
 // Aufruf: node build.mjs
 import { readFile, writeFile, mkdir, copyFile, stat, rm, cp } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -9,8 +9,9 @@ import { fileURLToPath } from 'node:url';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const SRC = join(root, 'src', 'index.html');
-const SERVER_ORDNER = join(root, 'server');
+const WEB = join(root, 'web');
 const DIST = join(root, 'dist');
+const DIST_WEB = join(DIST, 'web');
 const kB = n => (n / 1024).toFixed(1) + ' kB';
 
 const quelle = await readFile(SRC, 'utf8');
@@ -57,25 +58,25 @@ einzel = ersetze(einzel, yaml.zeile, `const YAML_URL = '';`);
 einzel = ersetze(einzel, `const MODUS = 'server';`, `const MODUS = 'offline';`);
 einzel = ersetze(einzel, '</body>', `<script type="text/plain" id="mb-src">${eingebettet}</script>\n</body>`);
 
-// --- index.html: Libs lokal neben der Datei, config.yaml und Demo-Bilder aus server/ ---
-let server = basis;
-server = ersetze(server, mb.zeile, `const MB_URL = './vendor/mediabunny.min.mjs';`);
-server = ersetze(server, yaml.zeile, `const YAML_URL = './vendor/js-yaml.min.mjs';`);
+// --- web/index.html: Libs lokal neben der Datei, config.yaml und Demo-Bilder aus web/ ---
+let web = basis;
+web = ersetze(web, mb.zeile, `const MB_URL = './vendor/mediabunny.min.mjs';`);
+web = ersetze(web, yaml.zeile, `const YAML_URL = './vendor/js-yaml.min.mjs';`);
 
-await mkdir(join(DIST, 'vendor'), { recursive: true });
+await mkdir(join(DIST_WEB, 'vendor'), { recursive: true });
 await writeFile(join(DIST, 'Diashow.html'), einzel);
-await writeFile(join(DIST, 'index.html'), server);
-await copyFile(mb.pfad, join(DIST, 'vendor', 'mediabunny.min.mjs'));
-await copyFile(yaml.pfad, join(DIST, 'vendor', 'js-yaml.min.mjs'));
-if (existsSync(SERVER_ORDNER)) await cp(SERVER_ORDNER, DIST, { recursive: true });
+await writeFile(join(DIST_WEB, 'index.html'), web);
+await copyFile(mb.pfad, join(DIST_WEB, 'vendor', 'mediabunny.min.mjs'));
+await copyFile(yaml.pfad, join(DIST_WEB, 'vendor', 'js-yaml.min.mjs'));
+if (existsSync(WEB)) await cp(WEB, DIST_WEB, { recursive: true });
 
 // --- Kontrolle: keine Netzreferenzen mehr in den HTML-Dateien ---
-for (const datei of ['Diashow.html', 'index.html']) {
+for (const datei of ['Diashow.html', 'web/index.html']) {
   const text = await readFile(join(DIST, datei), 'utf8');
   const treffer = text.replace(eingebettet, '').match(/https?:\/\/[^\s'"<>)]+/g);
   if (treffer) throw new Error(`${datei} enthält Netzreferenzen: ${[...new Set(treffer)].join(', ')}`);
 }
 
 console.log(`Mediabunny ${mb.version}, js-yaml ${yaml.version}`);
-for (const d of ['Diashow.html', 'index.html', 'vendor/mediabunny.min.mjs', 'vendor/js-yaml.min.mjs'])
+for (const d of ['Diashow.html', 'web/index.html', 'web/vendor/mediabunny.min.mjs', 'web/vendor/js-yaml.min.mjs'])
   console.log(`  dist/${d}  ${kB((await stat(join(DIST, d))).size)}`);

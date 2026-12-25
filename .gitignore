@@ -1,5 +1,5 @@
 node_modules/
 dist/*
-!dist/diashow.html
+!dist/Diashow.html
 
 temp.md
