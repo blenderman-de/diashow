@@ -2116,7 +2116,7 @@ async function startVideo() {
     beam.x = .55; beam.y = .62; wake.x = wake.y = 0; wakeHero = null; dim = 0; blurAmt = CFG.TIEFENSCHAERFE ? 1 : 0; gusts.fill(0); lastGust = -1e9;
     { const bc = document.createElement('canvas'); bc.width = bc.height = 2; const bx = bc.getContext('2d'); bx.fillStyle = '#000'; bx.fillRect(0, 0, 2, 2); blackTex = upload(bc); }
 
-    const start = shuffle(items.slice()).slice(0, Math.min(CFG.START_ANZAHL, items.length));
+    const start = startFotos();
     await seedTable(start, (d, total) => pill(tx('v.prepareN', { d, t: total }), 0));
     shuffle(pile); pileDirty = true;
     const sset = new Set(start);
@@ -2329,13 +2329,20 @@ addEventListener('drop', async e => {
   boot(files);
 });
 
+function startFotos() {   // die Demo hat nur wenige Fotos und legt sie mehrfach hin, bis der Tisch voll ist
+  const out = [];
+  do out.push(...shuffle(items.slice())); while (demoLaeuft && out.length < CFG.START_ANZAHL);
+  return out.slice(0, CFG.START_ANZAHL);
+}
 async function seedTable(list, onProgress) {
   const total = list.length;
   let n = 0, done = 0;
+  const x0 = Math.random(), y0 = Math.random();
+  const platz = (a, k, schritt) => lerp(-.04, 1.04, (a + k * schritt) % 1) + rnd(-.03, .03);   // R2-Folge: füllt den Tisch gleichmäßig, reiner Zufall ließe Lücken
   const worker = async () => {
     while (n < total) {
-      const P = await decode(list[n++], false);
-      if (P) { setPhotoSize(P, H * rnd(.27, .36)); P.x = rnd(-.02, 1.02) * W; P.y = rnd(-.03, 1.03) * H; P.rot = tableRot(); pile.push(P); }
+      const k = n++, P = await decode(list[k], false);
+      if (P) { setPhotoSize(P, H * rnd(.27, .36)); P.x = platz(x0, k, .7548777) * W; P.y = platz(y0, k, .5698403) * H; P.rot = tableRot(); pile.push(P); }
       onProgress(++done, total);
     }
   };
@@ -2352,7 +2359,7 @@ async function boot(files) {
   }
   booted = true;
   $('wahl').hidden = $('kurz').hidden = true; $('balken').hidden = false; setT($('meldungText'), 'boot.prep'); setT($('meldungSub'), null);
-  const start = shuffle(items.slice()).slice(0, Math.min(CFG.START_ANZAHL, items.length));
+  const start = startFotos();
   const bar = document.querySelector('#balken i');
   await seedTable(start, (done, total) => {
     bar.style.width = (done / total * 100) + '%';
