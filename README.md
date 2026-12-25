@@ -115,7 +115,7 @@ FINALE: {
 node build.mjs
 ```
 
-Upload the contents of `dist/` to any static web server. Visitors choose their own photos, and those stay on their computers here too.
+Upload the contents of `dist/web/` to any static web server. Visitors choose their own photos, and those stay on their computers here too.
 
 Settings go into `config.yaml` next to `index.html`:
 
@@ -145,11 +145,11 @@ The whole app lives in [`src/index.html`](src/index.html), without a framework. 
 ```sh
 npm install
 npm run dev      # dev server with live reload
-npm run build    # writes Diashow.html and the server version to dist/
+npm run build    # writes dist/Diashow.html and dist/web/
 ```
 
 The build stops with an error if the app's own code still contains a web address. That keeps the offline promise honest.
 
 ## Credits
 
-Video encoding by [Mediabunny](https://mediabunny.dev) (MPL-2.0). The server version reads its settings with [js-yaml](https://github.com/nodeca/js-yaml) (MIT). The photos in the previews come from [Lorem Picsum](https://picsum.photos) and [Unsplash](https://unsplash.com).
+Video encoding by [Mediabunny](https://mediabunny.dev) (MPL-2.0). The web version reads its settings with [js-yaml](https://github.com/nodeca/js-yaml) (MIT). The photos in the previews come from [Lorem Picsum](https://picsum.photos) and [Unsplash](https://unsplash.com).
