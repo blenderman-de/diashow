@@ -153,3 +153,7 @@ The build stops with an error if the app's own code still contains a web address
 ## Credits
 
 Video encoding by [Mediabunny](https://mediabunny.dev) (MPL-2.0). The web version reads its settings with [js-yaml](https://github.com/nodeca/js-yaml) (MIT). The photos in the previews come from [Lorem Picsum](https://picsum.photos) and [Unsplash](https://unsplash.com).
+
+## License
+
+[MIT](LICENSE) © Oliver Nürnberger. The bundled libraries and the preview photos keep their own licenses, see Credits.
