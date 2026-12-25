@@ -17,16 +17,16 @@ einstellungen:
 demo:
   bilder:
     # Beispielfotos von picsum.photos. Sind es weniger als START_ANZAHL, liegen sie beim Start mehrfach auf dem Tisch
-    - https://fastly.picsum.photos/id/4/5000/3333.jpg?hmac=ghf06FdmgiD0-G4c9DdNM8RnBIN7BO0-ZGEw47khHP4
-    - https://fastly.picsum.photos/id/20/3670/2462.jpg?hmac=CmQ0ln-k5ZqkdtLvVO23LjVAEabZQx2wOaT4pyeG10I
-    - https://fastly.picsum.photos/id/15/2500/1667.jpg?hmac=Lv03D1Y3AsZ9L2tMMC1KQZekBVaQSDc1waqJ54IHvo4
-    - https://fastly.picsum.photos/id/27/3264/1836.jpg?hmac=p3BVIgKKQpHhfGRRCbsi2MCAzw8mWBCayBsKxxtWO8g
-    - https://fastly.picsum.photos/id/29/4000/2670.jpg?hmac=rCbRAl24FzrSzwlR5tL-Aqzyu5tX_PA95VJtnUXegGU
-    - https://fastly.picsum.photos/id/30/1280/901.jpg?hmac=A_hpFyEavMBB7Dsmmp53kPXKmatwM05MUDatlWSgATE
-    - https://fastly.picsum.photos/id/54/3264/2176.jpg?hmac=blh020fMeJ5Ru0p-fmXUaOAeYnxpOPHnhJojpzPLN3g
-    - https://fastly.picsum.photos/id/59/2464/1632.jpg?hmac=uTfe6jCzLvCzANvJgtpo-a0fKhO8BvjpwLNYX3lqx_Q
-    - https://fastly.picsum.photos/id/57/2448/3264.jpg?hmac=ewraXYesC6HuSEAJsg3Q80bXd1GyJTxekI05Xt9YjfQ
-    - https://fastly.picsum.photos/id/42/3456/2304.jpg?hmac=dhQvd1Qp19zg26MEwYMnfz34eLnGv8meGk_lFNAJR3g
+    - https://picsum.photos/id/4/1600/1067.jpg
+    - https://picsum.photos/id/20/1600/1073.jpg
+    - https://picsum.photos/id/15/1600/1067.jpg
+    - https://picsum.photos/id/27/1600/900.jpg
+    - https://picsum.photos/id/29/1600/1068.jpg
+    - https://picsum.photos/id/30/1280/901.jpg
+    - https://picsum.photos/id/54/1600/1067.jpg
+    - https://picsum.photos/id/59/1600/1060.jpg
+    - https://picsum.photos/id/57/1200/1600.jpg
+    - https://picsum.photos/id/42/1600/1067.jpg
     - https://picsum.photos/id/111/1600/966.jpg
     - https://picsum.photos/id/129/1600/1060.jpg
     - https://picsum.photos/id/133/1600/1067.jpg
