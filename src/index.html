@@ -319,7 +319,7 @@
    Einstellungen
    ==================================================================== */
 const CFG = {
-  SPRACHE: "de",              // Startsprache ohne #/en oder #/de in der Adresse: "en" oder "de"
+  SPRACHE: "auto",            // Startsprache ohne #/en oder #/de in der Adresse: "auto" (Browsersprache, sonst Englisch), "en" oder "de"
   REIHENFOLGE: "zufall",      // "zufall", "name" oder "datum" (Taste M schaltet live um)
   TITEL: false,               // Beschriftung aus dem Dateinamen (Taste T)
   TIEFENSCHAERFE: true,       // Tischrand weich, Mitte scharf (Taste B)
@@ -396,7 +396,8 @@ async function ladeKonfig() {
    Im Code: tx('schlüssel', { name: wert }).
    ==================================================================== */
 const SPRACHEN = ['en', 'de'];
-let lang = SPRACHEN.includes(CFG.SPRACHE) ? CFG.SPRACHE : 'en';
+const startSprache = () => [CFG.SPRACHE, navigator.language?.split('-')[0].toLowerCase()].find(s => SPRACHEN.includes(s)) || 'en';
+let lang = startSprache();
 
 /* Hash-Routing: #/<sprache>, #/<sprache>/help[/<reiter>], #/<sprache>/demo (nur Server-Variante). Reiternamen wie in der Adresse. */
 const ROUTE_TABS = { keys: 'tasten', end: 'ende', video: 'video', tune: 'setup', about: 'about' };
@@ -610,7 +611,7 @@ const TEXTE = {
   'eff.L': ['Moving light beam on or off (off: the beam stays put)', 'Wandernder Lichtkegel ein oder aus (aus: der Kegel bleibt stehen)'],
   'eff.K': ['Change film grain, from fine to coarse, "off" at the end', 'Filmkorn wechseln, von fein nach grob, am Ende „aus“'],
   'eff.C': ['Colour fringe towards the edge (chromatic aberration) on or off', 'Farbsaum zum Rand (chromatische Aberration) ein oder aus'],
-  'cfg.SPRACHE': ['Start language without #/en or #/de in the address: "en" or "de"', 'Startsprache ohne #/en oder #/de in der Adresse: "en" oder "de"'],
+  'cfg.SPRACHE': ['Start language without #/en or #/de in the address: "auto" (browser language, otherwise English), "en" or "de"', 'Startsprache ohne #/en oder #/de in der Adresse: "auto" (Browsersprache, sonst Englisch), "en" oder "de"'],
   'cfg.REIHENFOLGE': ['What the show starts with: "zufall" (random), "name" or "datum" (date)', '"zufall", "name" oder "datum": womit die Show startet'],
   'cfg.TITEL': ['Captions from the file name on or off', 'Beschriftung aus dem Dateinamen ein oder aus'],
   'cfg.TIEFENSCHAERFE': ['Table edge soft, centre sharp', 'Tischrand weich, Mitte scharf'],
@@ -673,7 +674,7 @@ function setLang(code) { if (SPRACHEN.includes(code) && code !== lang) { lang = 
 function starteDiashow() {
 'use strict';
 document.querySelectorAll('[data-modus]').forEach(el => { el.hidden = el.dataset.modus !== MODUS; });
-{ const r0 = parseHash(); lang = r0.lang || (SPRACHEN.includes(CFG.SPRACHE) ? CFG.SPRACHE : 'en'); }   // CFG.SPRACHE kann erst jetzt aus der config.yaml stammen
+{ const r0 = parseHash(); lang = r0.lang || startSprache(); }   // CFG.SPRACHE kann erst jetzt aus der config.yaml stammen
 applyI18n();
 
 /* ---------- Helfer ---------- */
